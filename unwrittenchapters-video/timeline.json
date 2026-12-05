@@ -1,0 +1,109 @@
+{
+  "fps": 24,
+  "duration": 30.0,
+  "mode": "music-only",
+  "acts": [
+    {
+      "id": "paste",
+      "label": "Paste.",
+      "start": 0.0,
+      "end": 8.5
+    },
+    {
+      "id": "customize",
+      "label": "Customize.",
+      "start": 8.5,
+      "end": 17.0
+    },
+    {
+      "id": "view",
+      "label": "View.",
+      "start": 17.0,
+      "end": 26.5
+    },
+    {
+      "id": "outro",
+      "label": "UnwrittenChapters",
+      "start": 26.5,
+      "end": 30.0
+    }
+  ],
+  "cues": [],
+  "sfx": [
+    {
+      "time": 4.0,
+      "type": "click",
+      "actId": "paste"
+    },
+    {
+      "time": 6.4,
+      "type": "click",
+      "actId": "paste"
+    },
+    {
+      "time": 6.65,
+      "type": "chime",
+      "actId": "paste"
+    },
+    {
+      "time": 11.1,
+      "type": "click",
+      "actId": "customize"
+    },
+    {
+      "time": 12.3,
+      "type": "click",
+      "actId": "customize"
+    },
+    {
+      "time": 13.5,
+      "type": "click",
+      "actId": "customize"
+    },
+    {
+      "time": 14.4,
+      "type": "click",
+      "actId": "customize"
+    },
+    {
+      "time": 15.6,
+      "type": "chime",
+      "actId": "customize"
+    },
+    {
+      "time": 16.5,
+      "type": "click",
+      "actId": "customize"
+    },
+    {
+      "time": 20.4,
+      "type": "click",
+      "actId": "view"
+    },
+    {
+      "time": 22.6,
+      "type": "chime",
+      "actId": "view"
+    },
+    {
+      "time": 23.5,
+      "type": "click",
+      "actId": "view"
+    },
+    {
+      "time": 25.2,
+      "type": "click",
+      "actId": "view"
+    },
+    {
+      "time": 25.8,
+      "type": "chime",
+      "actId": "view"
+    },
+    {
+      "time": 26.6,
+      "type": "chime",
+      "actId": "outro"
+    }
+  ]
+}

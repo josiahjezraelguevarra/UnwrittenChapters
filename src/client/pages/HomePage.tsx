@@ -29,6 +29,7 @@ import type {
 } from '../../shared/types';
 import { buildSupportMailto } from '../../shared/contact';
 import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
+import { DemoVideoSection } from '../components/DemoVideoSection';
 import { HeroGalleryMockup } from '../components/HeroGalleryMockup';
 import {
   DriveToGalleryIllustration,
@@ -501,6 +502,8 @@ export function HomePage({
               </div>
             </div>
             </section>
+
+            <DemoVideoSection dark={isDark} onNavigate={onNavigate} />
           </div>
 
           {/* Create Gallery Workspace — Full-bleed opposite theme section */}
