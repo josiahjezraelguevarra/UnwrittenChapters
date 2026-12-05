@@ -148,12 +148,88 @@ app.route('/api', mediaRouter);
 
 app.all('/api/*', (c) => c.json({ error: 'API route not found.' }, 404));
 
+const STATIC_ASSET_PREFIXES = ['/assets/', '/icons/', '/photos/', '/qr/'];
+const STATIC_ROOT_FILES = new Set([
+  '/logo.png',
+  '/logo.svg',
+  '/og-cover.png',
+  '/manifest.webmanifest',
+  '/favicon.ico'
+]);
+
+const DOTFILE_SEGMENT_RE = /(^|\/)\.(?!well-known(\/|$))/i;
+const WORDPRESS_PROBE_RE =
+  /(^|\/)(wp-admin|wp-login|wp-content|wp-includes|wp-json|wp-config|xmlrpc\.php|wordpress)(\/|$|\.)/i;
+const SENSITIVE_EXT_RE =
+  /\.(php|phtml|asp|aspx|jsp|cgi|env|sql|bak|old|orig|swp|ini|yml|yaml|toml|pem|key|p12|log|dist|sh)$/i;
+const SCANNER_PREFIX_RE =
+  /^\/(cgi-bin|phpmyadmin|pma|vendor|actuator|_profiler|telescope|debug|phpinfo|server-status|server-info|metrics|swagger|graphql|console|admin|config|backup|secrets|aws)(\/|$)/i;
+
+function isVulnerabilityProbePath(pathname: string): boolean {
+  let decoded = pathname;
+  try {
+    decoded = decodeURIComponent(pathname);
+  } catch {
+    decoded = pathname;
+  }
+
+  for (const candidate of [pathname, decoded]) {
+    const lower = candidate.toLowerCase();
+    if (
+      DOTFILE_SEGMENT_RE.test(lower) ||
+      WORDPRESS_PROBE_RE.test(lower) ||
+      SENSITIVE_EXT_RE.test(lower)
+    ) {
+      return true;
+    }
+    if (!lower.startsWith('/g/') && !lower.startsWith('/api/') && SCANNER_PREFIX_RE.test(lower)) {
+      return true;
+    }
+  }
+  return false;
+}
+
+function isKnownSpaRoute(pathname: string): boolean {
+  if (pathname === '/' || pathname === '') return true;
+  if (/^\/(tools|privacy|terms)\/?$/.test(pathname)) return true;
+  if (/^\/g\/[a-zA-Z0-9_-]+\/?$/.test(pathname)) return true;
+  if (/^\/g\/[a-zA-Z0-9_-]+\/manage\/?$/.test(pathname)) return true;
+  if (/^\/g\/[a-zA-Z0-9_-]+\/view\/[a-zA-Z0-9_-]+\/?$/.test(pathname)) return true;
+  return false;
+}
+
+function isStaticAssetPath(pathname: string): boolean {
+  return (
+    STATIC_ROOT_FILES.has(pathname) ||
+    STATIC_ASSET_PREFIXES.some((prefix) => pathname.startsWith(prefix))
+  );
+}
+
 // Fallback to Cloudflare Static Assets SPA for frontend routes (/g/:slug, etc.)
 app.get('*', async (c) => {
-  if (c.env.ASSETS) {
+  const pathname = c.req.path;
+  if (isVulnerabilityProbePath(pathname)) {
+    return c.text('Not Found', 404);
+  }
+  if (!c.env.ASSETS) {
+    return c.text('Not found', 404);
+  }
+  if (isViteDev || isStaticAssetPath(pathname)) {
     return c.env.ASSETS.fetch(c.req.raw);
   }
-  return c.text('Not found', 404);
+
+  const indexReq = new Request(new URL('/', c.req.url), {
+    method: 'GET',
+    headers: { Accept: 'text/html' }
+  });
+  const assetRes = await c.env.ASSETS.fetch(indexReq);
+  if (isKnownSpaRoute(pathname)) {
+    return assetRes;
+  }
+  return new Response(assetRes.body, {
+    status: 404,
+    headers: assetRes.headers
+  });
 });
 
 export default app;

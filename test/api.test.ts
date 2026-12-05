@@ -988,4 +988,43 @@ describe('Gallery API & Media Proxy security', () => {
     );
     expect(resilientUnlock.status).toBe(200);
   });
+
+  it('blocks vulnerability probes before ASSETS.fetch, serves known SPA routes at 200, and returns 404 for unknown routes', async () => {
+    const assetsFetch = vi.fn(async (req: RequestInfo | URL) => {
+      const url = typeof req === 'string' ? req : req instanceof URL ? req.toString() : req.url;
+      expect(new URL(url).pathname).toBe('/');
+      return new Response('<!doctype html><html><body>SPA</body></html>', {
+        status: 200,
+        headers: { 'Content-Type': 'text/html; charset=utf-8' }
+      });
+    });
+
+    const envWithAssets: Env = {
+      ...env,
+      ASSETS: { fetch: assetsFetch } as unknown as Fetcher
+    };
+
+    for (const probePath of [
+      '/wp-admin/install.php?step=1',
+      '/.env',
+      '/.git/config',
+      '/cgi-bin/test',
+      '/debug'
+    ]) {
+      const res = await app.request(probePath, {}, envWithAssets);
+      expect(res.status).toBe(404);
+    }
+    expect(assetsFetch).not.toHaveBeenCalled();
+
+    for (const spaPath of ['/', '/tools', '/g/sample-slug', '/g/sample-slug/manage']) {
+      const res = await app.request(spaPath, {}, envWithAssets);
+      expect(res.status).toBe(200);
+    }
+    expect(assetsFetch).toHaveBeenCalledTimes(4);
+
+    const unknownRes = await app.request('/nonexistent-page', {}, envWithAssets);
+    expect(unknownRes.status).toBe(404);
+    expect(await unknownRes.text()).toContain('SPA');
+    expect(assetsFetch).toHaveBeenCalledTimes(5);
+  });
 });
