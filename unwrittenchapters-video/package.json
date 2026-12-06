@@ -1,0 +1,14 @@
+{
+  "name": "unwrittenchapters-video",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "fetch-assets": "python fetch_assets.py",
+    "audio": "python generate_audio.py",
+    "render": "node render_video.js",
+    "preview": "node render_video.js --preview"
+  },
+  "dependencies": {
+    "puppeteer-core": "^24.0.0"
+  }
+}

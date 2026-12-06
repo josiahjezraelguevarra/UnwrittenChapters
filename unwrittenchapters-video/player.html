@@ -1,0 +1,3086 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>UnwrittenChapters — 30s Product Showcase</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Playfair+Display:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+    />
+    <style>
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+
+      html,
+      body {
+        width: 100%;
+        height: 100%;
+        background: #0b0a09;
+        font-family: 'Plus Jakarta Sans', 'Inter', ui-sans-serif, system-ui, sans-serif;
+        color: #141311;
+        overflow: hidden;
+        -webkit-font-smoothing: antialiased;
+      }
+
+      body.render-mode,
+      body.render-mode * {
+        transition: none !important;
+        animation: none !important;
+      }
+
+      body.render-mode #preview-bar {
+        display: none !important;
+      }
+
+      #preview-shell {
+        width: 100%;
+        height: calc(100% - 60px);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 16px;
+      }
+
+      body.render-mode #preview-shell {
+        width: 1920px;
+        height: 1080px;
+        padding: 0;
+        display: block;
+      }
+
+      #stage-scaler {
+        width: 1920px;
+        height: 1080px;
+        transform-origin: center center;
+        flex-shrink: 0;
+      }
+
+      body.render-mode #stage-scaler {
+        transform: none !important;
+      }
+
+      #stage {
+        position: relative;
+        width: 1920px;
+        height: 1080px;
+        overflow: hidden;
+        background: #f5f1e8;
+        box-shadow: 0 32px 90px rgba(0, 0, 0, 0.55);
+      }
+
+      body.render-mode #stage {
+        box-shadow: none;
+      }
+
+      .font-serif-uc {
+        font-family: 'Playfair Display', Georgia, serif;
+      }
+      .font-mono-uc {
+        font-family: 'JetBrains Mono', ui-monospace, monospace;
+      }
+      .font-sans-uc {
+        font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      }
+
+      /* Studio Background Layers */
+      .bg-layer {
+        position: absolute;
+        inset: 0;
+        pointer-events: none;
+      }
+
+      #bg-ivory {
+        background:
+          radial-gradient(circle at 18% 15%, rgba(217, 198, 165, 0.34), transparent 52%),
+          radial-gradient(circle at 82% 85%, rgba(180, 165, 142, 0.25), transparent 55%),
+          linear-gradient(155deg, #f8f6f2 0%, #ede7dc 100%);
+      }
+
+      #bg-obsidian {
+        background:
+          radial-gradient(circle at 50% 18%, rgba(255, 255, 255, 0.07), transparent 52%),
+          radial-gradient(circle at 20% 82%, rgba(99, 102, 241, 0.1), transparent 48%),
+          linear-gradient(160deg, #161411 0%, #0d0c0a 100%);
+        opacity: 0;
+      }
+
+      #canvas-badge {
+        position: absolute;
+        top: 15px;
+        left: 90px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.05em;
+        text-transform: uppercase;
+        color: rgba(20, 19, 17, 0.58);
+        z-index: 6;
+      }
+
+      #canvas-step-pill {
+        position: absolute;
+        top: 13px;
+        right: 90px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 5px 15px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 700;
+        letter-spacing: 0.04em;
+        z-index: 6;
+      }
+
+      /* Larger Browser Frame (No bottom subtitle bar needed) */
+      #browser-perspective {
+        position: absolute;
+        top: 48px;
+        left: 90px;
+        width: 1740px;
+        height: 984px;
+        perspective: 1850px;
+        z-index: 10;
+      }
+
+      #browser-window {
+        width: 100%;
+        height: 100%;
+        border-radius: 20px;
+        overflow: hidden;
+        background: #ffffff;
+        border: 1px solid rgba(20, 19, 17, 0.15);
+        box-shadow:
+          0 45px 110px -24px rgba(10, 10, 12, 0.42),
+          0 16px 36px -12px rgba(10, 10, 12, 0.22);
+        display: flex;
+        flex-direction: column;
+        transform-style: preserve-3d;
+      }
+
+      #browser-chrome {
+        height: 44px;
+        flex-shrink: 0;
+        background: #f3efe7;
+        border-bottom: 1px solid rgba(20, 19, 17, 0.1);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 18px;
+      }
+
+      .traffic-dots {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+      .traffic-dot {
+        width: 12px;
+        height: 12px;
+        border-radius: 50%;
+      }
+
+      #url-bar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 520px;
+        justify-content: center;
+        padding: 5px 18px;
+        border-radius: 999px;
+        background: #ffffff;
+        border: 1px solid rgba(20, 19, 17, 0.12);
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 12.5px;
+        color: #141311;
+      }
+
+      #chrome-tab-tag {
+        font-size: 12px;
+        font-weight: 600;
+        color: rgba(20, 19, 17, 0.55);
+      }
+
+      #browser-viewport {
+        position: relative;
+        flex: 1;
+        overflow: hidden;
+        background: #f8f6f2;
+      }
+
+      .scene-layer {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      /* ==================== FLOATING 3-WORD KINETIC OVERLAY ==================== */
+      #word-overlay {
+        position: absolute;
+        left: 124px;
+        bottom: 108px;
+        z-index: 60;
+        pointer-events: none;
+        opacity: 0;
+        display: flex;
+        align-items: center;
+        gap: 18px;
+        padding: 18px 28px;
+        border-radius: 20px;
+        background: rgba(18, 17, 15, 0.88);
+        border: 1px solid rgba(244, 241, 234, 0.18);
+        color: #f4f1ea;
+        backdrop-filter: blur(14px);
+        box-shadow: 0 22px 54px rgba(0, 0, 0, 0.34);
+      }
+
+      #beat-kicker {
+        font-family: 'JetBrains Mono', monospace;
+        font-size: 14px;
+        font-weight: 700;
+        letter-spacing: 0.12em;
+        padding: 8px 13px;
+        border-radius: 12px;
+        background: rgba(244, 241, 234, 0.14);
+        border: 1px solid rgba(244, 241, 234, 0.22);
+        color: #f4f1ea;
+      }
+
+      #beat-word {
+        font-size: 48px;
+        font-weight: 800;
+        letter-spacing: -0.03em;
+        line-height: 1;
+        color: #ffffff;
+      }
+
+      #beat-sub {
+        margin-top: 5px;
+        font-size: 15px;
+        font-weight: 500;
+        color: rgba(244, 241, 234, 0.78);
+      }
+
+      /* ==================== ACT 1: EXACT HOMEPAGE + STUDIOBUILDER ==================== */
+      #scene-paste {
+        background: #f8f6f2;
+        font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      }
+
+      .home-sticky-header {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        height: 68px;
+        z-index: 25;
+        background: rgba(248, 246, 242, 0.94);
+        border-bottom: 1px solid rgba(20, 19, 17, 0.12);
+        display: flex;
+        align-items: center;
+      }
+
+      .home-header-inner {
+        width: 100%;
+        max-width: 1260px;
+        margin: 0 auto;
+        padding: 0 32px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      #paste-scroll-inner {
+        width: 100%;
+        padding-top: 68px;
+        padding-bottom: 42px;
+        will-change: transform;
+      }
+
+      .home-hero-container {
+        max-width: 1260px;
+        margin: 0 auto;
+        padding: 58px 32px 48px;
+      }
+
+      .home-hero-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 56px;
+        align-items: center;
+      }
+
+      .home-feature-row {
+        margin-top: 48px;
+        padding-top: 24px;
+        border-top: 1px solid rgba(20, 19, 17, 0.12);
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 28px;
+      }
+
+      .feature-icon-box {
+        width: 38px;
+        height: 38px;
+        border-radius: 12px;
+        border: 1px solid rgba(20, 19, 17, 0.12);
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #141311;
+        flex-shrink: 0;
+      }
+
+      /* Dark Builder Band */
+      .builder-band {
+        background: #12110f;
+        color: #f4f1ea;
+        border-top: 1px solid rgba(244, 241, 234, 0.12);
+        border-bottom: 1px solid rgba(244, 241, 234, 0.12);
+        padding: 58px 0 64px;
+      }
+
+      .builder-inner {
+        max-width: 1260px;
+        margin: 0 auto;
+        padding: 0 32px;
+      }
+
+      .builder-card {
+        background: #ffffff;
+        color: #141311;
+        border-radius: 18px;
+        border: 1px solid rgba(20, 19, 17, 0.15);
+        padding: 28px 30px;
+        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.25);
+      }
+
+      .drive-input-box {
+        flex: 1;
+        height: 52px;
+        border-radius: 12px;
+        border: 1.5px solid #d6d3d1;
+        background: #ffffff;
+        display: flex;
+        align-items: center;
+        gap: 11px;
+        padding: 0 15px;
+        font-size: 14.5px;
+        color: #0f172a;
+      }
+
+      .drive-input-box.focused {
+        border-color: #0f172a;
+        box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.1);
+      }
+
+      #create-btn {
+        height: 52px;
+        min-width: 190px;
+        border-radius: 12px;
+        background: #141311;
+        color: #f8f6f2;
+        font-size: 14.5px;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        padding: 0 24px;
+        border: none;
+      }
+
+      /* ==================== ACT 2: EXACT MANAGEPAGE ==================== */
+      #scene-manage {
+        background: #fafaf9;
+        display: flex;
+        flex-direction: column;
+        font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;
+      }
+
+      .manage-header {
+        height: 70px;
+        flex-shrink: 0;
+        background: #ffffff;
+        border-bottom: 1px solid #e7e5e4;
+        padding: 0 30px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .manage-btn-outline {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 13px;
+        border-radius: 12px;
+        border: 1px solid #d6d3d1;
+        background: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        color: #0f172a;
+      }
+
+      #manage-header-save-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 14px;
+        border-radius: 12px;
+        background: #f59e0b;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+        border: none;
+      }
+
+      #manage-view-gallery-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        height: 38px;
+        padding: 0 15px;
+        border-radius: 12px;
+        background: #0f172a;
+        color: #ffffff;
+        font-size: 12px;
+        font-weight: 600;
+      }
+
+      .manage-body {
+        flex: 1;
+        padding: 18px 30px 22px;
+        display: flex;
+        flex-direction: column;
+        gap: 16px;
+        overflow: hidden;
+      }
+
+      .ready-banner {
+        border-radius: 16px;
+        border: 1px solid rgba(110, 231, 183, 0.85);
+        background: rgba(236, 253, 245, 0.92);
+        padding: 13px 18px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 16px;
+        color: #064e3b;
+      }
+
+      .manage-split {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 600px 1fr;
+        gap: 20px;
+        min-height: 0;
+      }
+
+      .manage-panel {
+        background: #ffffff;
+        border: 1px solid #e7e5e4;
+        border-radius: 16px;
+        padding: 18px 20px;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+      }
+
+      .tab-bar-3 {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        padding: 4px;
+        border-radius: 12px;
+        border: 1px solid #e7e5e4;
+        background: #f5f5f4;
+      }
+
+      .tab-pill {
+        height: 36px;
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        color: #57534e;
+      }
+
+      .tab-pill.active {
+        background: #ffffff;
+        color: #0f172a;
+        box-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+      }
+
+      .subtab-bar {
+        margin-top: 12px;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 4px;
+        padding: 4px;
+        border-radius: 10px;
+        border: 1px solid #e7e5e4;
+        background: #fafaf9;
+      }
+
+      .subtab-pill {
+        height: 32px;
+        border-radius: 7px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 600;
+        color: #57534e;
+      }
+
+      .subtab-pill.active {
+        background: #0f172a;
+        color: #ffffff;
+      }
+
+      /* Exact 2-col Curated Studio Palettes with 3-color split square swatches */
+      .palette-grid-8 {
+        margin-top: 8px;
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 7px;
+      }
+
+      .palette-card {
+        border: 1px solid #e7e5e4;
+        border-radius: 12px;
+        padding: 7px 10px;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        background: rgba(250, 250, 249, 0.8);
+      }
+
+      .palette-card.active {
+        border-color: #0f172a;
+        background: rgba(15, 23, 42, 0.05);
+        box-shadow: 0 0 0 1px #0f172a;
+      }
+
+      .split-swatch {
+        width: 26px;
+        height: 26px;
+        border-radius: 8px;
+        border: 1px solid rgba(0, 0, 0, 0.15);
+        overflow: hidden;
+        display: flex;
+        flex-shrink: 0;
+      }
+
+      /* Live Preview Card */
+      .preview-card {
+        background: #ffffff;
+        border: 1px solid #e7e5e4;
+        border-radius: 16px;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .preview-topbar {
+        height: 44px;
+        background: rgba(245, 245, 244, 0.95);
+        border-bottom: 1px solid #e7e5e4;
+        padding: 0 16px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      #live-preview-canvas {
+        flex: 1;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+      }
+
+      /* ==================== ACT 3: EXACT LIVE GALLERY (h5z7z6ap) ==================== */
+      #scene-gallery {
+        background: #fafaf9;
+        color: #0f172a;
+      }
+
+      #gallery-scroll-container {
+        position: absolute;
+        inset: 0;
+        bottom: 40px;
+        overflow: hidden;
+      }
+
+      #gallery-page-content {
+        width: 100%;
+        will-change: transform;
+      }
+
+      .live-hero {
+        position: relative;
+        height: 900px;
+        width: 100%;
+        overflow: hidden;
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        color: #ffffff;
+      }
+
+      .live-hero-bg {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transform-origin: center center;
+      }
+
+      .live-hero-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(
+          to bottom,
+          rgba(10, 10, 12, 0.45),
+          rgba(10, 10, 12, 0.52) 52%,
+          rgba(10, 10, 12, 0.78)
+        );
+      }
+
+      .gallery-toolbar {
+        height: 64px;
+        padding: 0 42px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.12);
+        background: rgba(255, 255, 255, 0.92);
+        position: relative;
+        z-index: 15;
+      }
+
+      .filter-pill {
+        height: 36px;
+        padding: 0 13px;
+        border-radius: 999px;
+        font-size: 12.5px;
+        font-weight: 500;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        background: #eeeeed;
+        color: rgba(15, 23, 42, 0.72);
+      }
+
+      .filter-pill.active {
+        background: #0f172a;
+        color: #ffffff;
+      }
+
+      /* Exact zero-gap edge-to-edge Masonry Grid matching live /g/h5z7z6ap */
+      .masonry-stage {
+        padding: 0;
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 0;
+        align-items: start;
+      }
+
+      .masonry-col {
+        display: flex;
+        flex-direction: column;
+        gap: 0;
+      }
+
+      .photo-tile {
+        position: relative;
+        overflow: hidden;
+        background: #e8e8e8;
+      }
+
+      .photo-tile img {
+        display: block;
+        width: 100%;
+        height: auto;
+        object-fit: cover;
+      }
+
+      .photo-hover-scrim {
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(to top, rgba(0, 0, 0, 0.46), transparent 52%);
+        opacity: 0;
+      }
+
+      .photo-action-btns {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        display: flex;
+        gap: 8px;
+      }
+
+      .tile-circle-btn {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        background: rgba(15, 23, 42, 0.72);
+        color: #ffffff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+      }
+
+      .tile-circle-btn.liked {
+        background: #e11d48;
+        border-color: #fb7185;
+      }
+
+      /* Exact VerseTickerBar matching src/client/components/VerseTickerBar.tsx */
+      .esv-ticker-bar {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 40px;
+        background: rgba(243, 239, 231, 0.94);
+        border-top: 1px solid rgba(20, 19, 17, 0.12);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 0 28px;
+        gap: 14px;
+        z-index: 25;
+      }
+
+      .esv-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 3px 10px;
+        border-radius: 999px;
+        border: 1px solid rgba(20, 19, 17, 0.14);
+        background: #f8f6f2;
+        font-size: 11.5px;
+        font-weight: 500;
+        color: rgba(20, 19, 17, 0.78);
+        flex-shrink: 0;
+      }
+
+      .esv-marquee-window {
+        position: relative;
+        flex: 1;
+        overflow: hidden;
+        white-space: nowrap;
+        font-size: 12.5px;
+        color: rgba(20, 19, 17, 0.82);
+      }
+
+      .esv-track {
+        display: inline-block;
+        white-space: nowrap;
+      }
+
+      .esv-refresh-btn {
+        width: 28px;
+        height: 28px;
+        border-radius: 50%;
+        border: 1px solid rgba(20, 19, 17, 0.12);
+        background: transparent;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: rgba(20, 19, 17, 0.65);
+        flex-shrink: 0;
+      }
+
+      /* Exact PhotoLightboxModal */
+      #lightbox-modal {
+        position: absolute;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.94);
+        color: #ffffff;
+        display: flex;
+        flex-direction: column;
+        z-index: 40;
+        opacity: 0;
+        pointer-events: none;
+      }
+
+      .lightbox-topbar {
+        height: 58px;
+        padding: 0 22px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        background: rgba(0, 0, 0, 0.45);
+      }
+
+      .lightbox-stage {
+        flex: 1;
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        padding: 24px 80px;
+        overflow: hidden;
+      }
+
+      #lightbox-img {
+        max-width: 100%;
+        max-height: 100%;
+        border-radius: 6px;
+        box-shadow: 0 24px 64px rgba(0, 0, 0, 0.65);
+        object-fit: contain;
+      }
+
+      /* ==================== OUTRO (NO YELLOW PILL) ==================== */
+      #scene-outro {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        color: #f4f1ea;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 15;
+      }
+
+      /* Simulated Cursor & Click Ripple */
+      #sim-cursor {
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 34px;
+        height: 34px;
+        pointer-events: none;
+        z-index: 80;
+        opacity: 0;
+        filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.35));
+      }
+
+      #click-ripple {
+        position: absolute;
+        width: 44px;
+        height: 44px;
+        margin-left: -22px;
+        margin-top: -22px;
+        border-radius: 50%;
+        border: 2.5px solid rgba(15, 23, 42, 0.75);
+        background: rgba(15, 23, 42, 0.14);
+        pointer-events: none;
+        z-index: 79;
+        opacity: 0;
+      }
+
+      /* Interactive Browser Previewer Bar */
+      #preview-bar {
+        height: 60px;
+        background: #141311;
+        border-top: 1px solid rgba(244, 241, 234, 0.12);
+        color: #f4f1ea;
+        display: flex;
+        align-items: center;
+        gap: 14px;
+        padding: 0 24px;
+      }
+
+      #preview-play-btn {
+        height: 34px;
+        padding: 0 16px;
+        border-radius: 999px;
+        background: #f4f1ea;
+        color: #141311;
+        font-weight: 700;
+        font-size: 13px;
+        border: none;
+        cursor: pointer;
+      }
+
+      #preview-scrubber {
+        flex: 1;
+        accent-color: #f4f1ea;
+        cursor: pointer;
+      }
+
+      .act-jump-btn {
+        height: 30px;
+        padding: 0 11px;
+        border-radius: 8px;
+        border: 1px solid rgba(244, 241, 234, 0.2);
+        background: transparent;
+        color: rgba(244, 241, 234, 0.85);
+        font-size: 12px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      .act-jump-btn:hover {
+        background: rgba(244, 241, 234, 0.1);
+        color: #ffffff;
+      }
+    </style>
+  </head>
+  <body>
+    <div id="preview-shell">
+      <div id="stage-scaler">
+        <div id="stage">
+          <div id="bg-ivory" class="bg-layer"></div>
+          <div id="bg-obsidian" class="bg-layer"></div>
+
+          <!-- Top Stage Identity (Original logo color preserved everywhere) -->
+          <div id="canvas-badge">
+            <img src="/logo.png" alt="" style="width: 22px; height: 22px; object-fit: contain" />
+            <span>UnwrittenChapters</span>
+          </div>
+          <div id="canvas-step-pill" style="background: rgba(20, 19, 17, 0.08); color: #141311">
+            <span id="step-dot" style="width: 7px; height: 7px; border-radius: 50%; background: #0f172a"></span>
+            <span id="step-label">01 · Paste.</span>
+          </div>
+
+          <!-- Floating 3-Word Kinetic Overlay -->
+          <div id="word-overlay">
+            <span id="beat-kicker">01</span>
+            <div>
+              <h2 id="beat-word">Paste.</h2>
+              <p id="beat-sub">Drop any public Google Drive folder link.</p>
+            </div>
+          </div>
+
+          <!-- 3D Perspective Browser Window -->
+          <div id="browser-perspective">
+            <div id="browser-window">
+              <div id="browser-chrome">
+                <div class="traffic-dots">
+                  <span class="traffic-dot" style="background: #ef4444; opacity: 0.8"></span>
+                  <span class="traffic-dot" style="background: #f59e0b; opacity: 0.8"></span>
+                  <span class="traffic-dot" style="background: #10b981; opacity: 0.8"></span>
+                </div>
+                <div id="url-bar">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="11" width="18" height="11" rx="2" />
+                    <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                  </svg>
+                  <span id="url-text">unwrittenchapters.website</span>
+                </div>
+                <span id="chrome-tab-tag">UnwrittenChapters</span>
+              </div>
+
+              <div id="browser-viewport">
+                <!-- ==================== ACT 1: PASTE (EXACT HOMEPAGE) ==================== -->
+                <div id="scene-paste" class="scene-layer">
+                  <!-- Sticky Editorial Header -->
+                  <header class="home-sticky-header">
+                    <div class="home-header-inner">
+                      <div style="display: flex; align-items: center; gap: 10px">
+                        <img src="/logo.png" alt="" style="width: 36px; height: 36px; object-fit: contain" />
+                        <span class="font-serif-uc" style="font-size: 20px; font-weight: 600; letter-spacing: -0.015em">
+                          UnwrittenChapters
+                        </span>
+                      </div>
+                      <div style="display: flex; align-items: center; gap: 8px">
+                        <span style="padding: 8px 12px; font-size: 14px; font-weight: 500; color: rgba(20, 19, 17, 0.75)">About</span>
+                        <span style="padding: 8px 12px; font-size: 14px; font-weight: 500; color: rgba(20, 19, 17, 0.75)">How It Works</span>
+                        <span style="padding: 8px 12px; font-size: 14px; font-weight: 500; color: rgba(20, 19, 17, 0.75)">Photo Tools</span>
+                        <span style="display: inline-flex; align-items: center; gap: 6px; padding: 8px 12px; font-size: 14px; font-weight: 500; color: rgba(20, 19, 17, 0.75)">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                          </svg>
+                          <span>Donate</span>
+                        </span>
+                        <span
+                          style="
+                            width: 40px;
+                            height: 40px;
+                            border-radius: 999px;
+                            border: 1px solid rgba(20, 19, 17, 0.15);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                          "
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z" />
+                          </svg>
+                        </span>
+                        <span
+                          style="
+                            height: 40px;
+                            padding: 0 16px;
+                            border-radius: 999px;
+                            background: #141311;
+                            color: #f8f6f2;
+                            display: inline-flex;
+                            align-items: center;
+                            font-size: 14px;
+                            font-weight: 600;
+                          "
+                        >
+                          Try Now
+                        </span>
+                      </div>
+                    </div>
+                  </header>
+
+                  <div id="paste-scroll-inner">
+                    <!-- Editorial Hero -->
+                    <section class="home-hero-container">
+                      <div class="home-hero-grid">
+                        <div>
+                          <p style="font-size: 14px; font-weight: 500; color: rgba(20, 19, 17, 0.55)">
+                            Free · No sign-up · Up to 3 Drive folders per album
+                          </p>
+                          <h1
+                            style="
+                              margin-top: 16px;
+                              font-size: 48px;
+                              line-height: 1.12;
+                              font-weight: 600;
+                              letter-spacing: -0.025em;
+                              color: #141311;
+                            "
+                          >
+                            Turn Google Drive folders into client-ready galleries.
+                          </h1>
+                          <p
+                            style="
+                              margin-top: 20px;
+                              max-width: 50ch;
+                              font-size: 17px;
+                              line-height: 1.62;
+                              color: rgba(20, 19, 17, 0.72);
+                            "
+                          >
+                            Skip re-uploading or monthly fees. Combine up to 3 public Drive folders into a
+                            full-screen gallery with favorites, QR print cards, and ZIP downloads.
+                          </p>
+                          <div style="margin-top: 30px; display: flex; align-items: center; gap: 12px">
+                            <span
+                              style="
+                                height: 48px;
+                                padding: 0 24px;
+                                border-radius: 999px;
+                                background: #141311;
+                                color: #f8f6f2;
+                                display: inline-flex;
+                                align-items: center;
+                                gap: 8px;
+                                font-size: 14px;
+                                font-weight: 600;
+                              "
+                            >
+                              <span>Try Now</span>
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="m7 7 10 10" />
+                                <path d="M17 7v10H7" />
+                              </svg>
+                            </span>
+                            <span
+                              style="
+                                height: 48px;
+                                padding: 0 24px;
+                                border-radius: 999px;
+                                border: 1px solid rgba(20, 19, 17, 0.2);
+                                color: #141311;
+                                display: inline-flex;
+                                align-items: center;
+                                font-size: 14px;
+                                font-weight: 500;
+                              "
+                            >
+                              Read How It Works
+                            </span>
+                          </div>
+                        </div>
+
+                        <!-- Exact HeroGalleryMockup (Laptop + Overlapping Phone) -->
+                        <div style="position: relative; padding-right: 26px; padding-bottom: 30px">
+                          <div
+                            style="
+                              overflow: hidden;
+                              border-radius: 16px;
+                              border: 1px solid rgba(20, 19, 17, 0.16);
+                              background: #ffffff;
+                              box-shadow: 0 20px 44px rgba(0, 0, 0, 0.12);
+                            "
+                          >
+                            <div
+                              style="
+                                display: flex;
+                                align-items: center;
+                                justify-content: space-between;
+                                border-bottom: 1px solid rgba(20, 19, 17, 0.1);
+                                background: #f4f1ea;
+                                padding: 10px 14px;
+                              "
+                            >
+                              <div style="display: flex; gap: 6px">
+                                <span style="width: 10px; height: 10px; border-radius: 50%; background: rgba(20, 19, 17, 0.2)"></span>
+                                <span style="width: 10px; height: 10px; border-radius: 50%; background: rgba(20, 19, 17, 0.2)"></span>
+                                <span style="width: 10px; height: 10px; border-radius: 50%; background: rgba(20, 19, 17, 0.2)"></span>
+                              </div>
+                              <div
+                                class="font-mono-uc"
+                                style="
+                                  display: inline-flex;
+                                  align-items: center;
+                                  gap: 6px;
+                                  border-radius: 999px;
+                                  border: 1px solid rgba(20, 19, 17, 0.12);
+                                  background: #ffffff;
+                                  padding: 3px 12px;
+                                  font-size: 10px;
+                                  color: rgba(20, 19, 17, 0.7);
+                                "
+                              >
+                                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                                </svg>
+                                <span>/g/unwritten-chapters</span>
+                              </div>
+                              <span style="font-size: 11px; font-weight: 500; opacity: 0.55">Desktop</span>
+                            </div>
+
+                            <div style="border-bottom: 1px solid rgba(20, 19, 17, 0.1); padding: 12px 16px">
+                              <div style="display: flex; align-items: center; justify-content: space-between">
+                                <div>
+                                  <div style="font-size: 11px; opacity: 0.6">Gallery preview</div>
+                                  <div class="font-serif-uc" style="margin-top: 2px; font-size: 20px; font-weight: 600">
+                                    UnwrittenChapters
+                                  </div>
+                                </div>
+                                <span
+                                  style="
+                                    border-radius: 999px;
+                                    background: #141311;
+                                    color: #f8f6f2;
+                                    padding: 5px 11px;
+                                    font-size: 10.5px;
+                                    font-weight: 600;
+                                  "
+                                >
+                                  Download ZIP
+                                </span>
+                              </div>
+                              <div style="margin-top: 8px; display: flex; gap: 6px; font-size: 10px; font-weight: 500">
+                                <span style="border-radius: 999px; background: #141311; color: #f8f6f2; padding: 3px 10px">All (148)</span>
+                                <span style="border-radius: 999px; background: #f5f5f4; color: #475569; padding: 3px 10px">Highlights</span>
+                                <span style="border-radius: 999px; background: #f5f5f4; color: #475569; padding: 3px 10px">Portraits</span>
+                                <span style="border-radius: 999px; background: #f5f5f4; color: #475569; padding: 3px 10px">Favorites (12)</span>
+                              </div>
+                            </div>
+
+                            <div style="position: relative; height: 292px; overflow: hidden; padding: 12px">
+                              <div id="hero-mockup-scroll" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px">
+                                <div style="display: flex; flex-direction: column; gap: 10px">
+                                  <img id="hm-1" src="" alt="" style="width: 100%; height: 180px; object-fit: cover; border-radius: 8px" />
+                                  <img id="hm-2" src="" alt="" style="width: 100%; height: 120px; object-fit: cover; border-radius: 8px" />
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 10px">
+                                  <img id="hm-3" src="" alt="" style="width: 100%; height: 125px; object-fit: cover; border-radius: 8px" />
+                                  <img id="hm-4" src="" alt="" style="width: 100%; height: 175px; object-fit: cover; border-radius: 8px" />
+                                </div>
+                                <div style="display: flex; flex-direction: column; gap: 10px">
+                                  <img id="hm-5" src="" alt="" style="width: 100%; height: 160px; object-fit: cover; border-radius: 8px" />
+                                  <img id="hm-6" src="" alt="" style="width: 100%; height: 140px; object-fit: cover; border-radius: 8px" />
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+
+                          <!-- Overlapping Mobile Frame -->
+                          <div
+                            style="
+                              position: absolute;
+                              right: 0;
+                              bottom: 0;
+                              width: 152px;
+                              overflow: hidden;
+                              border-radius: 24px;
+                              border: 3px solid #141311;
+                              background: #ffffff;
+                              box-shadow: 0 22px 46px rgba(0, 0, 0, 0.28);
+                            "
+                          >
+                            <div style="display: flex; justify-content: center; padding: 6px 0">
+                              <span style="height: 4px; width: 32px; border-radius: 999px; background: rgba(20, 19, 17, 0.2)"></span>
+                            </div>
+                            <div style="border-bottom: 1px solid rgba(20, 19, 17, 0.1); padding: 0 10px 7px">
+                              <div style="font-size: 9.5px; opacity: 0.55">Mobile</div>
+                              <div class="font-serif-uc" style="font-size: 12px; font-weight: 600">UnwrittenChapters</div>
+                            </div>
+                            <div style="padding: 8px; display: grid; grid-template-columns: 1fr 1fr; gap: 6px">
+                              <img id="hm-m1" src="" alt="" style="width: 100%; height: 84px; object-fit: cover; border-radius: 6px" />
+                              <img id="hm-m2" src="" alt="" style="width: 100%; height: 84px; object-fit: cover; border-radius: 6px" />
+                              <img id="hm-m3" src="" alt="" style="width: 100%; height: 74px; object-fit: cover; border-radius: 6px" />
+                              <img id="hm-m4" src="" alt="" style="width: 100%; height: 74px; object-fit: cover; border-radius: 6px" />
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+
+                      <!-- 3-Column Feature Strip -->
+                      <div class="home-feature-row">
+                        <div style="display: flex; align-items: flex-start; gap: 12px">
+                          <div class="feature-icon-box">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4" />
+                              <path d="m21 2-9.6 9.6" />
+                              <circle cx="7.5" cy="15.5" r="5.5" />
+                            </svg>
+                          </div>
+                          <div>
+                            <div style="font-size: 14px; font-weight: 600">Zero sign-up</div>
+                            <div style="margin-top: 4px; font-size: 13.5px; line-height: 1.5; color: rgba(20, 19, 17, 0.72)">
+                              Share a gallery link with clients and keep your Manage key private.
+                            </div>
+                          </div>
+                        </div>
+                        <div style="display: flex; align-items: flex-start; gap: 12px">
+                          <div class="feature-icon-box">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                              <circle cx="17.5" cy="10.5" r=".5" fill="currentColor" />
+                              <circle cx="8.5" cy="7.5" r=".5" fill="currentColor" />
+                              <circle cx="6.5" cy="12.5" r=".5" fill="currentColor" />
+                              <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+                            </svg>
+                          </div>
+                          <div>
+                            <div style="font-size: 14px; font-weight: 600">Studio styling</div>
+                            <div style="margin-top: 4px; font-size: 13.5px; line-height: 1.5; color: rgba(20, 19, 17, 0.72)">
+                              Full-screen cover hero, 5 layouts, Polaroid &amp; mat frames, and live preview.
+                            </div>
+                          </div>
+                        </div>
+                        <div style="display: flex; align-items: flex-start; gap: 12px">
+                          <div class="feature-icon-box">
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M14.536 21.686a.5.5 0 0 0 .937-.024l6.5-19a.496.496 0 0 0-.635-.635l-19 6.5a.5.5 0 0 0-.024.937l7.93 3.18a2 2 0 0 1 1.112 1.11z" />
+                              <path d="m21.854 2.147-10.94 10.939" />
+                            </svg>
+                          </div>
+                          <div>
+                            <div style="font-size: 14px; font-weight: 600">Smart delivery</div>
+                            <div style="margin-top: 4px; font-size: 13.5px; line-height: 1.5; color: rgba(20, 19, 17, 0.72)">
+                              Photo &amp; HD video views, QR print cards, favorites, and ZIP export.
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+
+                    <!-- Exact Dark StudioBuilder Section -->
+                    <section class="builder-band">
+                      <div class="builder-inner">
+                        <div style="display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 24px">
+                          <div>
+                            <p style="font-size: 14px; font-weight: 500; color: rgba(244, 241, 234, 0.6)">
+                              Gallery builder
+                            </p>
+                            <h2 style="margin-top: 6px; font-size: 32px; font-weight: 600; letter-spacing: -0.02em">
+                              Create a gallery from your Drive link
+                            </h2>
+                          </div>
+                          <p style="font-size: 13px; color: rgba(244, 241, 234, 0.65)">
+                            Requires folder sharing: <strong style="font-weight: 600; color: #f4f1ea">Anyone with the link → Viewer</strong>
+                          </p>
+                        </div>
+
+                        <div class="builder-card">
+                          <div style="display: flex; align-items: center; justify-content: space-between">
+                            <span style="font-size: 14px; font-weight: 600; color: #1e293b">
+                              Public Google Drive Folder Link
+                            </span>
+                            <span style="display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: #334155; text-decoration: underline">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M5 12h14" />
+                                <path d="M12 5v14" />
+                              </svg>
+                              <span>Add another Drive link (up to 3)</span>
+                            </span>
+                          </div>
+
+                          <div style="margin-top: 10px; display: flex; gap: 10px; align-items: stretch">
+                            <div id="drive-input-box" class="drive-input-box">
+                              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#94a3b8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
+                                <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+                              </svg>
+                              <span id="drive-input-text" style="color: #94a3b8">
+                                https://drive.google.com/drive/folders/...
+                              </span>
+                            </div>
+                            <button id="create-btn" type="button">
+                              <span id="create-spinner" style="display: none; align-items: center">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round">
+                                  <path d="M21 12a9 9 0 1 1-6.219-8.56" />
+                                </svg>
+                              </span>
+                              <span id="create-btn-label">Create Gallery</span>
+                              <svg id="create-arrow" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <path d="M5 12h14" />
+                                <path d="m12 5 7 7-7 7" />
+                              </svg>
+                            </button>
+                          </div>
+
+                          <p style="margin-top: 14px; display: flex; align-items: center; gap: 7px; font-size: 12px; color: rgba(20, 19, 17, 0.6)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                              <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+                            </svg>
+                            <span>Next: customize your full-screen cover, layouts, QR print cards, download toggle &amp; password in Manager.</span>
+                          </p>
+
+                          <div
+                            id="scan-status-pill"
+                            style="
+                              margin-top: 14px;
+                              display: inline-flex;
+                              align-items: center;
+                              gap: 8px;
+                              border-radius: 999px;
+                              background: #ecfdf5;
+                              border: 1px solid #a7f3d0;
+                              color: #065f46;
+                              padding: 6px 14px;
+                              font-size: 12.5px;
+                              font-weight: 600;
+                              opacity: 0;
+                            "
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+                              <path d="M20 6 9 17l-5-5" />
+                            </svg>
+                            <span>Folder verified · 50 photos indexed · Zero file copies</span>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+
+                    <!-- About Peek Below StudioBuilder (Matches Live Homepage) -->
+                    <section style="max-width: 1260px; margin: 0 auto; padding: 54px 32px">
+                      <div style="display: grid; grid-template-columns: 5fr 7fr; gap: 48px">
+                        <div>
+                          <p style="display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 500; color: rgba(20, 19, 17, 0.55)">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <path d="M9.937 15.5A2 2 0 0 0 8.5 14.063l-6.135-1.582a.5.5 0 0 1 0-.962L8.5 9.936A2 2 0 0 0 9.937 8.5l1.582-6.135a.5.5 0 0 1 .963 0L14.063 8.5A2 2 0 0 0 15.5 9.937l6.135 1.581a.5.5 0 0 1 0 .964L15.5 14.063a2 2 0 0 0-1.437 1.437l-1.582 6.135a.5.5 0 0 1-.963 0z" />
+                            </svg>
+                            <span>About</span>
+                          </p>
+                          <h2 style="margin-top: 10px; font-size: 32px; font-weight: 600; line-height: 1.2">
+                            Give Drive folders a finished gallery experience.
+                          </h2>
+                          <p style="margin-top: 14px; font-size: 15.5px; line-height: 1.6; color: rgba(20, 19, 17, 0.72)">
+                            Raw Drive links feel unfinished to clients. UnwrittenChapters wraps your folders in a clean, custom gallery while files stay safely in Google Drive.
+                          </p>
+                        </div>
+                        <div>
+                          <p style="font-size: 14px; font-weight: 500; color: rgba(20, 19, 17, 0.55)">Who uses it</p>
+                          <div style="margin-top: 14px; border-top: 1px solid rgba(20, 19, 17, 0.12)">
+                            <div style="display: flex; gap: 14px; padding: 16px 0; border-bottom: 1px solid rgba(20, 19, 17, 0.12)">
+                              <div class="feature-icon-box">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z" />
+                                  <circle cx="12" cy="13" r="3" />
+                                </svg>
+                              </div>
+                              <div>
+                                <div style="font-size: 16px; font-weight: 500">Wedding &amp; Portrait Studios</div>
+                                <div style="margin-top: 3px; font-size: 14px; color: rgba(20, 19, 17, 0.72)">
+                                  Full-screen cover galleries with favorites, QR print cards, and Lightroom exports.
+                                </div>
+                              </div>
+                            </div>
+                            <div style="display: flex; gap: 14px; padding: 16px 0">
+                              <div class="feature-icon-box">
+                                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.93a2 2 0 0 1-1.66-.9l-.82-1.2A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13c0 1.1.9 2 2 2Z" />
+                                </svg>
+                              </div>
+                              <div>
+                                <div style="font-size: 16px; font-weight: 500">Multi-Folder Events</div>
+                                <div style="margin-top: 3px; font-size: 14px; color: rgba(20, 19, 17, 0.72)">
+                                  Combine up to 3 public Drive folders into one clean, chaptered album.
+                                </div>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    </section>
+                  </div>
+
+                  <!-- Exact Homepage Pinned VerseTickerBar -->
+                  <div class="esv-ticker-bar">
+                    <span class="esv-badge">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                      </svg>
+                      <span>ESV</span>
+                    </span>
+                    <div class="esv-marquee-window">
+                      <div class="esv-track" id="esv-track-home">
+                        “We love because he first loved us.” — 1 John 4:19 (ESV) &nbsp;&nbsp;·&nbsp;&nbsp;
+                        “For we walk by faith, not by sight.” — 2 Corinthians 5:7 (ESV) &nbsp;&nbsp;·&nbsp;&nbsp;
+                        “We love because he first loved us.” — 1 John 4:19 (ESV)
+                      </div>
+                    </div>
+                    <span class="esv-refresh-btn">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                        <path d="M21 3v5h-5" />
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                        <path d="M8 16H3v5" />
+                      </svg>
+                    </span>
+                  </div>
+                </div>
+
+                <!-- ==================== ACT 2: CUSTOMIZE (EXACT MANAGEPAGE) ==================== -->
+                <div id="scene-manage" class="scene-layer">
+                  <header class="manage-header">
+                    <div style="display: flex; align-items: center; gap: 12px">
+                      <span
+                        style="
+                          width: 40px;
+                          height: 40px;
+                          border-radius: 8px;
+                          border: 1px solid #e7e5e4;
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          color: #0f172a;
+                        "
+                      >
+                        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="m12 19-7-7 7-7" />
+                          <path d="M19 12H5" />
+                        </svg>
+                      </span>
+                      <img src="/logo.png" alt="" style="width: 28px; height: 28px; object-fit: contain" />
+                      <div>
+                        <div style="font-size: 16.5px; font-weight: 700; color: #0f172a">
+                          Manage: Unwritten Chapters
+                        </div>
+                        <div style="margin-top: 2px; display: flex; align-items: center; gap: 7px; font-size: 11.5px; color: #64748b">
+                          <span>50 items · 4 views · Synced 12/6/2026</span>
+                          <span style="border-radius: 999px; background: #d1fae5; color: #065f46; padding: 1px 8px; font-size: 10px; font-weight: 600">
+                            Public Link
+                          </span>
+                          <span style="border-radius: 999px; background: #f5f5f4; color: #334155; padding: 1px 8px; font-size: 10px; font-weight: 600">
+                            Downloads On
+                          </span>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div style="display: flex; align-items: center; gap: 8px">
+                      <button id="manage-header-save-btn" type="button">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+                          <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
+                          <path d="M7 3v4a1 1 0 0 0 1 1h7" />
+                        </svg>
+                        <span id="header-save-label">Save Changes</span>
+                      </button>
+                      <span class="manage-btn-outline">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                          <path d="M21 3v5h-5" />
+                          <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                          <path d="M8 16H3v5" />
+                        </svg>
+                        <span>Sync Drive</span>
+                      </span>
+                      <span class="manage-btn-outline">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect width="14" height="14" x="8" y="8" rx="2" ry="2" />
+                          <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                        </svg>
+                        <span>Copy Share Link</span>
+                      </span>
+                      <span class="manage-btn-outline">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <rect width="5" height="5" x="3" y="3" rx="1" />
+                          <rect width="5" height="5" x="16" y="3" rx="1" />
+                          <rect width="5" height="5" x="3" y="16" rx="1" />
+                          <path d="M21 16h-3a2 2 0 0 0-2 2v3" />
+                        </svg>
+                        <span>QR &amp; Card</span>
+                      </span>
+                      <span id="manage-view-gallery-btn">
+                        <span>View Gallery</span>
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                          <path d="M15 3h6v6" />
+                          <path d="M10 14 21 3" />
+                          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                        </svg>
+                      </span>
+                    </div>
+                  </header>
+
+                  <div class="manage-body">
+                    <div class="ready-banner">
+                      <div style="display: flex; align-items: center; gap: 12px">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#047857" stroke-width="2">
+                          <path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z" />
+                          <path d="m9 12 2 2 4-4" />
+                        </svg>
+                        <div>
+                          <div style="font-size: 13.5px; font-weight: 700">
+                            Gallery Ready (50 items synced from Drive)
+                          </div>
+                          <div style="font-size: 12px; opacity: 0.85">
+                            Customize colors, typography, layout, and privacy below.
+                          </div>
+                        </div>
+                      </div>
+                      <div style="display: flex; align-items: center; gap: 8px">
+                        <span
+                          class="font-mono-uc"
+                          style="
+                            background: #ffffff;
+                            border: 1px solid #d6d3d1;
+                            border-radius: 10px;
+                            padding: 7px 14px;
+                            font-size: 12px;
+                            color: #0f172a;
+                          "
+                        >
+                          https://unwrittenchapters.website/g/h5z7z6ap
+                        </span>
+                        <span
+                          style="
+                            display: inline-flex;
+                            align-items: center;
+                            gap: 5px;
+                            border-radius: 10px;
+                            border: 1px solid #6ee7b7;
+                            background: #ffffff;
+                            padding: 7px 12px;
+                            font-size: 12px;
+                            font-weight: 600;
+                            color: #064e3b;
+                          "
+                        >
+                          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect width="14" height="14" x="8" y="8" rx="2" />
+                            <path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2" />
+                          </svg>
+                          <span>Copy Share</span>
+                        </span>
+                      </div>
+                    </div>
+
+                    <div class="manage-split">
+                      <!-- Left Settings Form -->
+                      <div class="manage-panel">
+                        <div>
+                          <div style="display: flex; align-items: center; justify-content: space-between">
+                            <div>
+                              <h2 style="font-size: 16px; font-weight: 600; color: #0f172a">Customize Gallery</h2>
+                              <p style="font-size: 12px; color: #64748b">Changes preview live on the right before saving.</p>
+                            </div>
+                            <span
+                              id="unsaved-badge"
+                              style="
+                                border-radius: 999px;
+                                padding: 4px 10px;
+                                font-size: 12px;
+                                font-weight: 500;
+                                background: #fef3c7;
+                                color: #92400e;
+                              "
+                            >
+                              Unsaved changes
+                            </span>
+                          </div>
+
+                          <div class="tab-bar-3">
+                            <div class="tab-pill">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z" />
+                                <path d="M14 2v4a2 2 0 0 0 2 2h4" />
+                              </svg>
+                              <span>Details</span>
+                            </div>
+                            <div class="tab-pill active">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                                <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+                              </svg>
+                              <span>Design</span>
+                            </div>
+                            <div class="tab-pill">
+                              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+                                <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                              </svg>
+                              <span>Access</span>
+                            </div>
+                          </div>
+
+                          <div class="subtab-bar">
+                            <div class="subtab-pill">Layout &amp; Hero</div>
+                            <div class="subtab-pill active">Colors</div>
+                            <div class="subtab-pill">Frames &amp; Type</div>
+                          </div>
+
+                          <div
+                            style="
+                              margin-top: 12px;
+                              padding: 13px;
+                              border-radius: 12px;
+                              border: 1px solid #e7e5e4;
+                              background: rgba(250, 250, 249, 0.55);
+                            "
+                          >
+                            <div style="display: flex; align-items: center; justify-content: space-between">
+                              <span style="display: inline-flex; align-items: center; gap: 7px; font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; color: #1e293b">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <circle cx="13.5" cy="6.5" r=".5" fill="currentColor" />
+                                  <path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z" />
+                                </svg>
+                                <span>Whole-Gallery Atmosphere &amp; Colors</span>
+                              </span>
+                              <span
+                                id="contrast-badge"
+                                class="font-mono-uc"
+                                style="
+                                  border-radius: 999px;
+                                  background: #ecfdf5;
+                                  color: #047857;
+                                  padding: 2px 8px;
+                                  font-size: 10.5px;
+                                  font-weight: 600;
+                                "
+                              >
+                                AAA 17.5:1
+                              </span>
+                            </div>
+
+                            <div style="margin-top: 8px; font-size: 12px; font-weight: 500; color: #334155">
+                              Curated Studio Palettes
+                            </div>
+                            <div class="palette-grid-8">
+                              <div class="palette-card active" id="pal-ivory">
+                                <span class="split-swatch">
+                                  <span style="width: 50%; height: 100%; background: #f8f6f2"></span>
+                                  <span style="width: 50%; height: 100%; display: flex; flex-direction: column">
+                                    <span style="height: 50%; background: #ffffff"></span>
+                                    <span style="height: 50%; background: #141311"></span>
+                                  </span>
+                                </span>
+                                <div style="min-width: 0">
+                                  <div style="font-size: 12px; font-weight: 600">Editorial Ivory</div>
+                                  <div style="font-size: 10px; color: #64748b">Warm stone paper</div>
+                                </div>
+                              </div>
+                              <div class="palette-card" id="pal-midnight">
+                                <span class="split-swatch">
+                                  <span style="width: 50%; height: 100%; background: #0b0d12"></span>
+                                  <span style="width: 50%; height: 100%; display: flex; flex-direction: column">
+                                    <span style="height: 50%; background: #131824"></span>
+                                    <span style="height: 50%; background: #f1f5f9"></span>
+                                  </span>
+                                </span>
+                                <div style="min-width: 0">
+                                  <div style="font-size: 12px; font-weight: 600">Midnight Gallery</div>
+                                  <div style="font-size: 10px; color: #64748b">Deep obsidian slate</div>
+                                </div>
+                              </div>
+                              <div class="palette-card" id="pal-espresso">
+                                <span class="split-swatch">
+                                  <span style="width: 50%; height: 100%; background: #f3ece1"></span>
+                                  <span style="width: 50%; height: 100%; display: flex; flex-direction: column">
+                                    <span style="height: 50%; background: #faf6ef"></span>
+                                    <span style="height: 50%; background: #7c4a32"></span>
+                                  </span>
+                                </span>
+                                <div style="min-width: 0">
+                                  <div style="font-size: 12px; font-weight: 600">Cream &amp; Espresso</div>
+                                  <div style="font-size: 10px; color: #64748b">Warm film stock</div>
+                                </div>
+                              </div>
+                              <div class="palette-card" id="pal-sage">
+                                <span class="split-swatch">
+                                  <span style="width: 50%; height: 100%; background: #edf2ee"></span>
+                                  <span style="width: 50%; height: 100%; display: flex; flex-direction: column">
+                                    <span style="height: 50%; background: #f7faf7"></span>
+                                    <span style="height: 50%; background: #3b5943"></span>
+                                  </span>
+                                </span>
+                                <div style="min-width: 0">
+                                  <div style="font-size: 12px; font-weight: 600">Sage Botanical</div>
+                                  <div style="font-size: 10px; color: #64748b">Calm garden linen</div>
+                                </div>
+                              </div>
+                              <div class="palette-card" id="pal-blush">
+                                <span class="split-swatch">
+                                  <span style="width: 50%; height: 100%; background: #fbf3f4"></span>
+                                  <span style="width: 50%; height: 100%; display: flex; flex-direction: column">
+                                    <span style="height: 50%; background: #ffffff"></span>
+                                    <span style="height: 50%; background: #be4b63"></span>
+                                  </span>
+                                </span>
+                                <div style="min-width: 0">
+                                  <div style="font-size: 12px; font-weight: 600">Blush Atelier</div>
+                                  <div style="font-size: 10px; color: #64748b">Soft rose editorial</div>
+                                </div>
+                              </div>
+                              <div class="palette-card" id="pal-obsidian">
+                                <span class="split-swatch">
+                                  <span style="width: 50%; height: 100%; background: #11100e"></span>
+                                  <span style="width: 50%; height: 100%; display: flex; flex-direction: column">
+                                    <span style="height: 50%; background: #1b1916"></span>
+                                    <span style="height: 50%; background: #d4af37"></span>
+                                  </span>
+                                </span>
+                                <div style="min-width: 0">
+                                  <div style="font-size: 12px; font-weight: 600">Obsidian Gold</div>
+                                  <div style="font-size: 10px; color: #64748b">Evening luxury</div>
+                                </div>
+                              </div>
+                              <div class="palette-card" id="pal-nordic">
+                                <span class="split-swatch">
+                                  <span style="width: 50%; height: 100%; background: #e8edf2"></span>
+                                  <span style="width: 50%; height: 100%; display: flex; flex-direction: column">
+                                    <span style="height: 50%; background: #f4f7fa"></span>
+                                    <span style="height: 50%; background: #2b547e"></span>
+                                  </span>
+                                </span>
+                                <div style="min-width: 0">
+                                  <div style="font-size: 12px; font-weight: 600">Nordic Slate</div>
+                                  <div style="font-size: 10px; color: #64748b">Crisp coastal blue</div>
+                                </div>
+                              </div>
+                              <div class="palette-card" id="pal-plum">
+                                <span class="split-swatch">
+                                  <span style="width: 50%; height: 100%; background: #17111d"></span>
+                                  <span style="width: 50%; height: 100%; display: flex; flex-direction: column">
+                                    <span style="height: 50%; background: #22192b"></span>
+                                    <span style="height: 50%; background: #c084fc"></span>
+                                  </span>
+                                </span>
+                                <div style="min-width: 0">
+                                  <div style="font-size: 12px; font-weight: 600">Velvet Plum</div>
+                                  <div style="font-size: 10px; color: #64748b">Moody studio violet</div>
+                                </div>
+                              </div>
+                            </div>
+
+                            <!-- Accent & Button Color Dots -->
+                            <div style="margin-top: 10px">
+                              <div style="font-size: 12px; font-weight: 500; color: #334155">Accent &amp; Button Color</div>
+                              <div style="margin-top: 6px; display: flex; align-items: center; gap: 7px">
+                                <span style="height: 28px; padding: 0 10px; border-radius: 999px; border: 1px solid #0f172a; background: #fff; font-size: 11px; font-weight: 600; display: inline-flex; align-items: center">
+                                  Theme Default
+                                </span>
+                                <span style="width: 26px; height: 26px; border-radius: 50%; background: #e11d48"></span>
+                                <span style="width: 26px; height: 26px; border-radius: 50%; background: #d97706"></span>
+                                <span style="width: 26px; height: 26px; border-radius: 50%; background: #059669"></span>
+                                <span style="width: 26px; height: 26px; border-radius: 50%; background: #4f46e5"></span>
+                                <span style="width: 26px; height: 26px; border-radius: 50%; background: #c2410c"></span>
+                                <span style="width: 26px; height: 26px; border-radius: 50%; background: #0d9488"></span>
+                              </div>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div
+                          style="
+                            border-top: 1px solid #e7e5e4;
+                            padding-top: 12px;
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                          "
+                        >
+                          <span id="manage-saved-toast" style="font-size: 12.5px; font-weight: 600; color: #059669; opacity: 0">
+                            ✓ Changes saved to /g/h5z7z6ap
+                          </span>
+                          <button
+                            id="save-changes-btn"
+                            type="button"
+                            style="
+                              height: 42px;
+                              padding: 0 20px;
+                              border-radius: 12px;
+                              background: #0f172a;
+                              color: #ffffff;
+                              font-size: 13.5px;
+                              font-weight: 600;
+                              border: none;
+                              display: inline-flex;
+                              align-items: center;
+                              gap: 8px;
+                            "
+                          >
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <path d="M15.2 3a2 2 0 0 1 1.4.6l3.8 3.8a2 2 0 0 1 .6 1.4V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2z" />
+                              <path d="M17 21v-7a1 1 0 0 0-1-1H8a1 1 0 0 0-1 1v7" />
+                              <path d="M7 3v4a1 1 0 0 0 1 1h7" />
+                            </svg>
+                            <span>Save Changes</span>
+                          </button>
+                        </div>
+                      </div>
+
+                      <!-- Right Live Preview -->
+                      <div class="preview-card">
+                        <div class="preview-topbar">
+                          <div style="display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 600; color: #1e293b">
+                            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <path d="M2.062 12.348a1 1 0 0 1 0-.696 10.75 10.75 0 0 1 19.876 0 1 1 0 0 1 0 .696 10.75 10.75 0 0 1-19.876 0" />
+                              <circle cx="12" cy="12" r="3" />
+                            </svg>
+                            <span>Live Preview</span>
+                            <span style="font-weight: 400; color: #64748b">· /g/h5z7z6ap</span>
+                          </div>
+
+                          <div style="display: flex; align-items: center; gap: 8px">
+                            <div style="display: flex; align-items: center; gap: 2px; border-radius: 8px; border: 1px solid #e7e5e4; background: #fff; padding: 2px">
+                              <span
+                                id="prev-layout-masonry"
+                                style="width: 30px; height: 28px; border-radius: 6px; background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: center"
+                              >
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <rect width="7" height="7" x="3" y="3" rx="1" />
+                                  <rect width="7" height="7" x="14" y="3" rx="1" />
+                                  <rect width="7" height="7" x="14" y="14" rx="1" />
+                                  <rect width="7" height="7" x="3" y="14" rx="1" />
+                                </svg>
+                              </span>
+                              <span
+                                id="prev-layout-justified"
+                                style="width: 30px; height: 28px; border-radius: 6px; color: #475569; display: flex; align-items: center; justify-content: center"
+                              >
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <rect width="18" height="18" x="3" y="3" rx="2" />
+                                  <path d="M21 9H3" />
+                                  <path d="M21 15H3" />
+                                </svg>
+                              </span>
+                              <span style="width: 30px; height: 28px; color: #475569; display: flex; align-items: center; justify-content: center">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <rect width="18" height="18" x="3" y="3" rx="2" />
+                                </svg>
+                              </span>
+                              <span style="width: 30px; height: 28px; color: #475569; display: flex; align-items: center; justify-content: center">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+                                  <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+                                  <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+                                  <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+                                </svg>
+                              </span>
+                              <span style="width: 30px; height: 28px; color: #475569; display: flex; align-items: center; justify-content: center">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <rect width="18" height="18" x="3" y="3" rx="2" />
+                                  <path d="M12 3v18" />
+                                </svg>
+                              </span>
+                            </div>
+
+                            <div style="display: flex; align-items: center; gap: 2px; border-radius: 8px; border: 1px solid #e7e5e4; background: #fff; padding: 2px">
+                              <span style="width: 30px; height: 28px; border-radius: 6px; background: #0f172a; color: #fff; display: flex; align-items: center; justify-content: center">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <rect width="20" height="14" x="2" y="3" rx="2" />
+                                  <line x1="8" x2="16" y1="21" y2="21" />
+                                  <line x1="12" x2="12" y1="17" y2="21" />
+                                </svg>
+                              </span>
+                              <span style="width: 30px; height: 28px; color: #475569; display: flex; align-items: center; justify-content: center">
+                                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                  <rect width="14" height="20" x="5" y="2" rx="2" ry="2" />
+                                  <path d="M12 18h.01" />
+                                </svg>
+                              </span>
+                            </div>
+                          </div>
+                        </div>
+
+                        <div id="live-preview-canvas" style="background: #f8f6f2; color: #141311">
+                          <div style="position: relative; height: 292px; overflow: hidden; flex-shrink: 0">
+                            <img id="prev-cover-img" src="" alt="" style="width: 100%; height: 100%; object-fit: cover" />
+                            <div
+                              style="
+                                position: absolute;
+                                inset: 0;
+                                background: linear-gradient(to bottom, rgba(10, 10, 12, 0.44), rgba(10, 10, 12, 0.74));
+                                display: flex;
+                                flex-direction: column;
+                                justify-content: space-between;
+                                padding: 18px 26px;
+                                color: #ffffff;
+                              "
+                            >
+                              <div style="display: flex; justify-content: space-between; align-items: center">
+                                <div style="display: flex; align-items: center; gap: 9px">
+                                  <img src="/logo.png" alt="" style="width: 26px; height: 26px; object-fit: contain" />
+                                  <span class="font-serif-uc" style="font-size: 16px; font-weight: 600">UnwrittenChapters</span>
+                                </div>
+                                <span
+                                  style="
+                                    display: inline-flex;
+                                    align-items: center;
+                                    gap: 5px;
+                                    border-radius: 999px;
+                                    border: 1px solid rgba(255, 255, 255, 0.3);
+                                    background: rgba(255, 255, 255, 0.85);
+                                    color: #0f172a;
+                                    padding: 5px 12px;
+                                    font-size: 11px;
+                                    font-weight: 600;
+                                  "
+                                >
+                                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                                  </svg>
+                                  <span>Donate</span>
+                                </span>
+                              </div>
+                              <div style="text-align: center">
+                                <div style="font-size: 36px; font-weight: 700; letter-spacing: -0.02em">Unwritten Chapters</div>
+                                <div style="margin-top: 4px; font-size: 12px; opacity: 0.85">50 photos · 4 views</div>
+                              </div>
+                              <div style="text-align: center">
+                                <span
+                                  style="
+                                    display: inline-flex;
+                                    align-items: center;
+                                    gap: 6px;
+                                    border-radius: 999px;
+                                    border: 1px solid rgba(255, 255, 255, 0.35);
+                                    background: rgba(0, 0, 0, 0.35);
+                                    padding: 7px 16px;
+                                    font-size: 11px;
+                                    font-weight: 600;
+                                  "
+                                >
+                                  <span>View Gallery</span>
+                                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="m6 9 6 6 6-6" />
+                                  </svg>
+                                </span>
+                              </div>
+                            </div>
+                          </div>
+
+                          <div
+                            id="prev-toolbar"
+                            style="
+                              height: 48px;
+                              padding: 0 20px;
+                              border-bottom: 1px solid rgba(20, 19, 17, 0.12);
+                              display: flex;
+                              align-items: center;
+                              justify-content: space-between;
+                            "
+                          >
+                            <div style="display: flex; gap: 8px">
+                              <span
+                                id="prev-pill-active"
+                                style="border-radius: 999px; background: #0f172a; color: #ffffff; padding: 5px 12px; font-size: 11px; font-weight: 600"
+                              >
+                                All (50)
+                              </span>
+                              <span
+                                id="prev-pill-muted"
+                                style="border-radius: 999px; background: #eeeeed; color: #475569; padding: 5px 12px; font-size: 11px; font-weight: 500"
+                              >
+                                Favorites (0)
+                              </span>
+                            </div>
+                            <span
+                              id="prev-zip-btn"
+                              style="
+                                display: inline-flex;
+                                align-items: center;
+                                gap: 5px;
+                                border-radius: 10px;
+                                background: #0f172a;
+                                color: #ffffff;
+                                padding: 6px 13px;
+                                font-size: 11px;
+                                font-weight: 600;
+                              "
+                            >
+                              <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                                <polyline points="7 10 12 15 17 10" />
+                                <line x1="12" x2="12" y1="15" y2="3" />
+                              </svg>
+                              <span>Download ZIP (50)</span>
+                            </span>
+                          </div>
+
+                          <div
+                            id="prev-photo-grid"
+                            style="padding: 16px 20px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px"
+                          >
+                            <img id="prev-grid-1" src="" alt="" style="width: 100%; height: 175px; object-fit: cover; border-radius: 4px" />
+                            <img id="prev-grid-2" src="" alt="" style="width: 100%; height: 175px; object-fit: cover; border-radius: 4px" />
+                            <img id="prev-grid-3" src="" alt="" style="width: 100%; height: 175px; object-fit: cover; border-radius: 4px" />
+                            <img id="prev-grid-4" src="" alt="" style="width: 100%; height: 175px; object-fit: cover; border-radius: 4px" />
+                            <img id="prev-grid-5" src="" alt="" style="width: 100%; height: 175px; object-fit: cover; border-radius: 4px" />
+                            <img id="prev-grid-6" src="" alt="" style="width: 100%; height: 175px; object-fit: cover; border-radius: 4px" />
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- ==================== ACT 3: VIEW (EXACT LIVE GALLERY h5z7z6ap) ==================== -->
+                <div id="scene-gallery" class="scene-layer">
+                  <div id="gallery-scroll-container">
+                    <div id="gallery-page-content">
+                      <header class="live-hero">
+                        <img id="live-hero-img" class="live-hero-bg" src="" alt="Unwritten Chapters Cover" />
+                        <div class="live-hero-scrim"></div>
+
+                        <div
+                          style="
+                            position: relative;
+                            z-index: 2;
+                            padding: 28px 56px 0;
+                            display: flex;
+                            align-items: center;
+                            justify-content: space-between;
+                          "
+                        >
+                          <div style="display: flex; align-items: center; gap: 10px">
+                            <img src="/logo.png" alt="" style="width: 32px; height: 32px; object-fit: contain" />
+                            <span class="font-serif-uc" style="font-size: 21px; font-weight: 600; letter-spacing: -0.015em">
+                              UnwrittenChapters
+                            </span>
+                          </div>
+                          <div
+                            style="
+                              display: inline-flex;
+                              align-items: center;
+                              gap: 7px;
+                              border-radius: 999px;
+                              border: 1px solid rgba(15, 23, 42, 0.14);
+                              background: rgba(255, 255, 255, 0.88);
+                              color: #0f172a;
+                              padding: 9px 16px;
+                              font-size: 12.5px;
+                              font-weight: 600;
+                            "
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                            </svg>
+                            <span>Donate</span>
+                          </div>
+                        </div>
+
+                        <div style="position: relative; z-index: 2; text-align: center; padding: 0 32px">
+                          <h1 style="font-size: 64px; font-weight: 700; letter-spacing: -0.025em; line-height: 1.05">
+                            Unwritten Chapters
+                          </h1>
+                          <p style="margin-top: 16px; font-size: 14px; font-weight: 500; letter-spacing: 0.02em; opacity: 0.85">
+                            50 photos · 4 views
+                          </p>
+                        </div>
+
+                        <div style="position: relative; z-index: 2; display: flex; justify-content: center; padding-bottom: 44px">
+                          <div
+                            id="view-gallery-hero-btn"
+                            style="
+                              display: inline-flex;
+                              align-items: center;
+                              gap: 8px;
+                              border-radius: 999px;
+                              border: 1px solid rgba(255, 255, 255, 0.35);
+                              background: rgba(0, 0, 0, 0.35);
+                              padding: 12px 22px;
+                              font-size: 12.5px;
+                              font-weight: 600;
+                              letter-spacing: 0.02em;
+                              color: #ffffff;
+                            "
+                          >
+                            <span>View Gallery</span>
+                            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <path d="m6 9 6 6 6-6" />
+                            </svg>
+                          </div>
+                        </div>
+                      </header>
+
+                      <!-- Sticky Toolbar (Exact GallerySurface Toolbar) -->
+                      <nav class="gallery-toolbar" id="gallery-toolbar">
+                        <div style="display: flex; align-items: center; gap: 8px">
+                          <span class="filter-pill active">All (50)</span>
+                          <span class="filter-pill">Photos (50)</span>
+                          <span id="toolbar-favorites-pill" class="filter-pill">Favorites (0)</span>
+                        </div>
+
+                        <div style="display: flex; align-items: center; gap: 10px">
+                          <div
+                            style="
+                              height: 36px;
+                              width: 190px;
+                              border-radius: 8px;
+                              border: 1px solid rgba(15, 23, 42, 0.14);
+                              background: #eeeeed;
+                              display: flex;
+                              align-items: center;
+                              gap: 8px;
+                              padding: 0 11px;
+                              font-size: 12.5px;
+                              color: rgba(15, 23, 42, 0.55);
+                            "
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <circle cx="11" cy="11" r="8" />
+                              <path d="m21 21-4.3-4.3" />
+                            </svg>
+                            <span>Search photo...</span>
+                          </div>
+
+                          <div
+                            style="
+                              height: 36px;
+                              border-radius: 8px;
+                              border: 1px solid rgba(15, 23, 42, 0.12);
+                              background: #eeeeed;
+                              display: flex;
+                              align-items: center;
+                              padding: 2px;
+                              gap: 2px;
+                            "
+                          >
+                            <span style="width: 32px; height: 30px; border-radius: 6px; background: #ffffff; color: #0f172a; display: flex; align-items: center; justify-content: center; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08)">
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect width="7" height="7" x="3" y="3" rx="1" />
+                                <rect width="7" height="7" x="14" y="3" rx="1" />
+                                <rect width="7" height="7" x="14" y="14" rx="1" />
+                                <rect width="7" height="7" x="3" y="14" rx="1" />
+                              </svg>
+                            </span>
+                            <span style="width: 32px; height: 30px; color: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center">
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect width="18" height="18" x="3" y="3" rx="2" />
+                                <path d="M21 9H3" />
+                                <path d="M21 15H3" />
+                              </svg>
+                            </span>
+                            <span style="width: 32px; height: 30px; color: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center">
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect width="18" height="18" x="3" y="3" rx="2" />
+                              </svg>
+                            </span>
+                            <span style="width: 32px; height: 30px; color: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center">
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <path d="M8 3H5a2 2 0 0 0-2 2v3" />
+                                <path d="M21 8V5a2 2 0 0 0-2-2h-3" />
+                                <path d="M3 16v3a2 2 0 0 0 2 2h3" />
+                                <path d="M16 21h3a2 2 0 0 0 2-2v-3" />
+                              </svg>
+                            </span>
+                            <span style="width: 32px; height: 30px; color: rgba(15, 23, 42, 0.6); display: flex; align-items: center; justify-content: center">
+                              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                <rect width="18" height="18" x="3" y="3" rx="2" />
+                                <path d="M12 3v18" />
+                              </svg>
+                            </span>
+                          </div>
+
+                          <div
+                            id="download-zip-btn"
+                            style="
+                              height: 38px;
+                              border-radius: 12px;
+                              background: #0f172a;
+                              color: #ffffff;
+                              padding: 0 15px;
+                              display: inline-flex;
+                              align-items: center;
+                              gap: 7px;
+                              font-size: 12.5px;
+                              font-weight: 600;
+                            "
+                          >
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                              <polyline points="7 10 12 15 17 10" />
+                              <line x1="12" x2="12" y1="15" y2="3" />
+                            </svg>
+                            <span>Download ZIP (50)</span>
+                          </div>
+                        </div>
+                      </nav>
+
+                      <!-- Zero-Gap Edge-to-Edge Masonry Grid -->
+                      <div class="masonry-stage" id="masonry-stage">
+                        <div class="masonry-col" id="mcol-0"></div>
+                        <div class="masonry-col" id="mcol-1"></div>
+                        <div class="masonry-col" id="mcol-2"></div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- ZIP Toast Feedback -->
+                  <div
+                    id="zip-toast"
+                    style="
+                      position: absolute;
+                      right: 28px;
+                      bottom: 58px;
+                      border-radius: 12px;
+                      background: #0f172a;
+                      color: #ffffff;
+                      padding: 12px 18px;
+                      font-size: 13px;
+                      font-weight: 600;
+                      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
+                      opacity: 0;
+                      z-index: 32;
+                      display: inline-flex;
+                      align-items: center;
+                      gap: 8px;
+                    "
+                  >
+                    <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#34d399" stroke-width="2.5">
+                      <path d="M20 6 9 17l-5-5" />
+                    </svg>
+                    <span>Preparing ZIP (50 items) · Client-side export</span>
+                  </div>
+
+                  <!-- Exact Gallery Pinned VerseTickerBar -->
+                  <div class="esv-ticker-bar">
+                    <span class="esv-badge">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z" />
+                        <path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z" />
+                      </svg>
+                      <span>ESV</span>
+                    </span>
+                    <div class="esv-marquee-window">
+                      <div class="esv-track" id="esv-track-gallery">
+                        “For we walk by faith, not by sight.” — 2 Corinthians 5:7 (ESV) &nbsp;&nbsp;·&nbsp;&nbsp;
+                        “The steadfast love of the LORD never ceases; his mercies never come to an end.” — Lamentations 3:22 (ESV) &nbsp;&nbsp;·&nbsp;&nbsp;
+                        “For we walk by faith, not by sight.” — 2 Corinthians 5:7 (ESV)
+                      </div>
+                    </div>
+                    <span class="esv-refresh-btn">
+                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8" />
+                        <path d="M21 3v5h-5" />
+                        <path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16" />
+                        <path d="M8 16H3v5" />
+                      </svg>
+                    </span>
+                  </div>
+
+                  <!-- Exact PhotoLightboxModal -->
+                  <div id="lightbox-modal">
+                    <div class="lightbox-topbar">
+                      <div style="display: flex; align-items: center; gap: 12px">
+                        <span style="border-radius: 999px; background: rgba(255, 255, 255, 0.12); padding: 4px 12px; font-size: 12px; font-weight: 500">
+                          7 / 50
+                        </span>
+                        <span id="lightbox-filename" style="font-size: 14px; font-weight: 500; opacity: 0.88">
+                          photo_07_id_628.jpg
+                        </span>
+                      </div>
+                      <div style="display: flex; align-items: center; gap: 8px">
+                        <span style="display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; border: 1px solid rgba(255, 255, 255, 0.15); background: rgba(255, 255, 255, 0.1); padding: 7px 13px; font-size: 12px; font-weight: 500">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <circle cx="11" cy="11" r="8" />
+                            <line x1="21" x2="16.65" y1="21" y2="16.65" />
+                            <line x1="11" x2="11" y1="8" y2="14" />
+                            <line x1="8" x2="14" y1="11" y2="11" />
+                          </svg>
+                          <span>Zoom</span>
+                        </span>
+                        <span style="display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; border: 1px solid #f43f5e; background: #e11d48; padding: 7px 13px; font-size: 12px; font-weight: 600">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2">
+                            <path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z" />
+                          </svg>
+                          <span>1</span>
+                        </span>
+                        <span style="display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; background: #ffffff; color: #0f172a; padding: 7px 14px; font-size: 12px; font-weight: 600">
+                          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+                            <polyline points="7 10 12 15 17 10" />
+                            <line x1="12" x2="12" y1="15" y2="3" />
+                          </svg>
+                          <span>Download</span>
+                        </span>
+                        <span
+                          id="lightbox-close-btn"
+                          style="
+                            width: 36px;
+                            height: 36px;
+                            border-radius: 50%;
+                            border: 1px solid rgba(255, 255, 255, 0.15);
+                            background: rgba(255, 255, 255, 0.1);
+                            display: flex;
+                            align-items: center;
+                            justify-content: center;
+                          "
+                        >
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <path d="M18 6 6 18" />
+                            <path d="m6 6 12 12" />
+                          </svg>
+                        </span>
+                      </div>
+                    </div>
+                    <div class="lightbox-stage">
+                      <img id="lightbox-img" src="" alt="" />
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- ==================== OUTRO (ORIGINAL LOGO + ONLY unwrittenchapters.website) ==================== -->
+          <div id="scene-outro">
+            <div style="display: flex; align-items: center; gap: 18px">
+              <img src="/logo.png" alt="" style="width: 68px; height: 68px; object-fit: contain" />
+              <span class="font-serif-uc" style="font-size: 56px; font-weight: 700; letter-spacing: -0.02em">
+                UnwrittenChapters
+              </span>
+            </div>
+            <h2 style="margin-top: 26px; font-size: 56px; font-weight: 800; letter-spacing: -0.03em; line-height: 1.05">
+              Paste. Customize. View.
+            </h2>
+            <p style="margin-top: 14px; font-size: 22px; color: rgba(244, 241, 234, 0.72)">
+              Your Drive folders, presented like a studio.
+            </p>
+            <div style="margin-top: 28px; display: flex; gap: 14px">
+              <span style="border-radius: 999px; border: 1px solid rgba(244, 241, 234, 0.2); background: rgba(244, 241, 234, 0.08); padding: 10px 22px; font-size: 15px; font-weight: 600">
+                Free Forever
+              </span>
+              <span style="border-radius: 999px; border: 1px solid rgba(244, 241, 234, 0.2); background: rgba(244, 241, 234, 0.08); padding: 10px 22px; font-size: 15px; font-weight: 600">
+                Zero Sign-Up
+              </span>
+              <span style="border-radius: 999px; border: 1px solid rgba(244, 241, 234, 0.2); background: rgba(244, 241, 234, 0.08); padding: 10px 22px; font-size: 15px; font-weight: 600">
+                Files Stay on Drive
+              </span>
+            </div>
+            <div style="margin-top: 34px; display: flex; justify-content: center">
+              <span
+                class="font-mono-uc"
+                style="
+                  border-radius: 14px;
+                  background: #f4f1ea;
+                  color: #12110f;
+                  padding: 15px 32px;
+                  font-size: 19px;
+                  font-weight: 700;
+                  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.35);
+                "
+              >
+                unwrittenchapters.website
+              </span>
+            </div>
+          </div>
+
+          <!-- Simulated Cursor & Click Ripple -->
+          <div id="click-ripple"></div>
+          <svg id="sim-cursor" viewBox="0 0 28 28" fill="none">
+            <path
+              d="M5 3L22 14.5L13.6 16.2L10.4 24.5L5 3Z"
+              fill="#ffffff"
+              stroke="#141311"
+              stroke-width="2"
+              stroke-linejoin="round"
+            />
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Interactive Browser Preview Controls (Hidden under ?render=1) -->
+    <div id="preview-bar">
+      <button id="preview-play-btn" type="button">▶ Play</button>
+      <span id="preview-time" class="font-mono-uc" style="font-size: 13px; min-width: 110px">00.0s / 30.0s</span>
+      <input id="preview-scrubber" type="range" min="0" max="30" step="0.04" value="0" />
+      <div id="act-jump-buttons" style="display: flex; gap: 6px"></div>
+    </div>
+
+    <script>
+      (function () {
+        const params = new URLSearchParams(window.location.search);
+        const isRenderMode = params.get('render') === '1';
+        if (isRenderMode) document.body.classList.add('render-mode');
+
+        const clamp = (v, lo = 0, hi = 1) => Math.max(lo, Math.min(hi, v));
+        const lerp = (a, b, t) => a + (b - a) * clamp(t);
+        const smooth = (t) => {
+          const x = clamp(t);
+          return x * x * (3 - 2 * x);
+        };
+        const seg = (p, a, b) => clamp((p - a) / Math.max(0.0001, b - a));
+        const easeOutCubic = (t) => 1 - Math.pow(1 - clamp(t), 3);
+
+        const els = {
+          stage: document.getElementById('stage'),
+          stageScaler: document.getElementById('stage-scaler'),
+          bgObsidian: document.getElementById('bg-obsidian'),
+          canvasBadge: document.getElementById('canvas-badge'),
+          stepPill: document.getElementById('canvas-step-pill'),
+          stepDot: document.getElementById('step-dot'),
+          stepLabel: document.getElementById('step-label'),
+          wordOverlay: document.getElementById('word-overlay'),
+          beatKicker: document.getElementById('beat-kicker'),
+          beatWord: document.getElementById('beat-word'),
+          beatSub: document.getElementById('beat-sub'),
+          browserPersp: document.getElementById('browser-perspective'),
+          browserWin: document.getElementById('browser-window'),
+          urlText: document.getElementById('url-text'),
+          tabTag: document.getElementById('chrome-tab-tag'),
+          scenePaste: document.getElementById('scene-paste'),
+          pasteScrollInner: document.getElementById('paste-scroll-inner'),
+          heroMockupScroll: document.getElementById('hero-mockup-scroll'),
+          driveInputBox: document.getElementById('drive-input-box'),
+          driveInputText: document.getElementById('drive-input-text'),
+          createBtn: document.getElementById('create-btn'),
+          createSpinner: document.getElementById('create-spinner'),
+          createBtnLabel: document.getElementById('create-btn-label'),
+          createArrow: document.getElementById('create-arrow'),
+          scanStatusPill: document.getElementById('scan-status-pill'),
+          sceneManage: document.getElementById('scene-manage'),
+          palIvory: document.getElementById('pal-ivory'),
+          palObsidian: document.getElementById('pal-obsidian'),
+          palEspresso: document.getElementById('pal-espresso'),
+          contrastBadge: document.getElementById('contrast-badge'),
+          prevLayoutMasonry: document.getElementById('prev-layout-masonry'),
+          prevLayoutJustified: document.getElementById('prev-layout-justified'),
+          livePreviewCanvas: document.getElementById('live-preview-canvas'),
+          prevToolbar: document.getElementById('prev-toolbar'),
+          prevPillActive: document.getElementById('prev-pill-active'),
+          prevPillMuted: document.getElementById('prev-pill-muted'),
+          prevZipBtn: document.getElementById('prev-zip-btn'),
+          prevPhotoGrid: document.getElementById('prev-photo-grid'),
+          unsavedBadge: document.getElementById('unsaved-badge'),
+          manageHeaderSaveBtn: document.getElementById('manage-header-save-btn'),
+          manageSavedToast: document.getElementById('manage-saved-toast'),
+          saveChangesBtn: document.getElementById('save-changes-btn'),
+          manageViewBtn: document.getElementById('manage-view-gallery-btn'),
+          sceneGallery: document.getElementById('scene-gallery'),
+          galleryPageContent: document.getElementById('gallery-page-content'),
+          galleryToolbar: document.getElementById('gallery-toolbar'),
+          liveHeroImg: document.getElementById('live-hero-img'),
+          viewGalleryHeroBtn: document.getElementById('view-gallery-hero-btn'),
+          toolbarFavPill: document.getElementById('toolbar-favorites-pill'),
+          downloadZipBtn: document.getElementById('download-zip-btn'),
+          zipToast: document.getElementById('zip-toast'),
+          esvTrackHome: document.getElementById('esv-track-home'),
+          esvTrackGallery: document.getElementById('esv-track-gallery'),
+          lightboxModal: document.getElementById('lightbox-modal'),
+          lightboxImg: document.getElementById('lightbox-img'),
+          lightboxCloseBtn: document.getElementById('lightbox-close-btn'),
+          sceneOutro: document.getElementById('scene-outro'),
+          simCursor: document.getElementById('sim-cursor'),
+          clickRipple: document.getElementById('click-ripple'),
+          previewPlayBtn: document.getElementById('preview-play-btn'),
+          previewTime: document.getElementById('preview-time'),
+          previewScrubber: document.getElementById('preview-scrubber'),
+          actJumpButtons: document.getElementById('act-jump-buttons'),
+        };
+
+        let timeline = null;
+        let manifest = null;
+        let favTile = null;
+        let favTileScrim = null;
+        let favTileHeartBtn = null;
+        let lightboxTile = null;
+        let lightboxTileScrim = null;
+
+        function scalePreviewToWindow() {
+          if (isRenderMode) return;
+          const availW = Math.max(320, window.innerWidth - 32);
+          const availH = Math.max(240, window.innerHeight - 92);
+          const scale = Math.min(availW / 1920, availH / 1080, 1);
+          els.stageScaler.style.transform = `scale(${scale.toFixed(4)})`;
+        }
+        window.addEventListener('resize', scalePreviewToWindow);
+        scalePreviewToWindow();
+
+        // Map any element's exact center into 1920x1080 stage coordinates regardless of CSS scale
+        function stageCenterOf(el, fallbackX = 960, fallbackY = 540) {
+          if (!el) return [fallbackX, fallbackY];
+          const sr = els.stage.getBoundingClientRect();
+          const er = el.getBoundingClientRect();
+          if (sr.width <= 0 || er.width <= 0) return [fallbackX, fallbackY];
+          const scale = sr.width / 1920;
+          return [
+            (er.left - sr.left + er.width * 0.5) / scale,
+            (er.top - sr.top + er.height * 0.5) / scale,
+          ];
+        }
+
+        function populatePhotos(m) {
+          const coverSrc = m.cover?.file || 'assets/photos/cover.jpg';
+          const photos = m.photos || [];
+          const pick = (i) => (photos[i] ? photos[i].file : coverSrc);
+
+          els.liveHeroImg.src = coverSrc;
+          document.getElementById('prev-cover-img').src = coverSrc;
+
+          for (let i = 1; i <= 6; i++) {
+            const hm = document.getElementById(`hm-${i}`);
+            if (hm) hm.src = pick(i);
+            const pg = document.getElementById(`prev-grid-${i}`);
+            if (pg) pg.src = pick(i);
+          }
+          for (let i = 1; i <= 4; i++) {
+            const hmm = document.getElementById(`hm-m${i}`);
+            if (hmm) hmm.src = pick(i + 2);
+          }
+
+          // Lightbox features photo_07 (Zenit vintage camera photographer)
+          const featured = photos[6] || photos[0] || { file: coverSrc, name: 'photo_07_id_628.jpg' };
+          els.lightboxImg.src = featured.file;
+          document.getElementById('lightbox-filename').textContent = featured.name;
+
+          const order = [1, 3, 5, 6, 2, 4, 7, 8, 9, 10, 11, 12, 13, 0];
+          const cols = [
+            document.getElementById('mcol-0'),
+            document.getElementById('mcol-1'),
+            document.getElementById('mcol-2'),
+          ];
+          cols.forEach((c) => (c.innerHTML = ''));
+
+          const heartSvg =
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+          const dlSvg =
+            '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>';
+
+          order.forEach((photoIdx, slot) => {
+            const p = photos[photoIdx] || photos[slot % Math.max(1, photos.length)];
+            if (!p) return;
+            const tile = document.createElement('div');
+            tile.className = 'photo-tile';
+
+            const img = document.createElement('img');
+            img.src = p.file;
+            img.alt = p.name;
+            img.style.aspectRatio = `${p.width || 1200} / ${p.height || 800}`;
+
+            const scrim = document.createElement('div');
+            scrim.className = 'photo-hover-scrim';
+            scrim.innerHTML = `
+              <div class="photo-action-btns">
+                <span class="tile-circle-btn heart-btn">${heartSvg}</span>
+                <span class="tile-circle-btn">${dlSvg}</span>
+              </div>
+              <div style="position:absolute;left:14px;bottom:12px;font-size:12px;font-weight:500;color:#fff;opacity:0.92;">${p.name}</div>
+            `;
+
+            tile.appendChild(img);
+            tile.appendChild(scrim);
+            cols[slot % 3].appendChild(tile);
+
+            if (photoIdx === 5) {
+              favTile = tile;
+              favTileScrim = scrim;
+              favTileHeartBtn = scrim.querySelector('.heart-btn');
+            }
+            if (photoIdx === 6) {
+              lightboxTile = tile;
+              lightboxTileScrim = scrim;
+            }
+          });
+        }
+
+        function setPalettePreview(mode) {
+          els.palIvory.classList.remove('active');
+          els.palObsidian.classList.remove('active');
+          els.palEspresso.classList.remove('active');
+
+          if (mode === 'obsidian') {
+            els.palObsidian.classList.add('active');
+            els.contrastBadge.textContent = 'AA 13.8:1';
+            els.livePreviewCanvas.style.background = '#11100e';
+            els.livePreviewCanvas.style.color = '#f4efe6';
+            els.prevToolbar.style.borderColor = 'rgba(244,239,230,0.16)';
+            els.prevPillActive.style.background = '#d4af37';
+            els.prevPillActive.style.color = '#0f172a';
+            els.prevPillMuted.style.background = '#1b1916';
+            els.prevPillMuted.style.color = 'rgba(244,239,230,0.75)';
+            els.prevZipBtn.style.background = '#d4af37';
+            els.prevZipBtn.style.color = '#0f172a';
+          } else if (mode === 'espresso') {
+            els.palEspresso.classList.add('active');
+            els.contrastBadge.textContent = 'AAA 10.9:1';
+            els.livePreviewCanvas.style.background = '#f3ece1';
+            els.livePreviewCanvas.style.color = '#2c221e';
+            els.prevToolbar.style.borderColor = 'rgba(44,34,30,0.15)';
+            els.prevPillActive.style.background = '#7c4a32';
+            els.prevPillActive.style.color = '#ffffff';
+            els.prevPillMuted.style.background = '#e7dfd2';
+            els.prevPillMuted.style.color = '#4a3a33';
+            els.prevZipBtn.style.background = '#7c4a32';
+            els.prevZipBtn.style.color = '#ffffff';
+          } else {
+            els.palIvory.classList.add('active');
+            els.contrastBadge.textContent = 'AAA 17.5:1';
+            els.livePreviewCanvas.style.background = '#f8f6f2';
+            els.livePreviewCanvas.style.color = '#141311';
+            els.prevToolbar.style.borderColor = 'rgba(20,19,17,0.12)';
+            els.prevPillActive.style.background = '#0f172a';
+            els.prevPillActive.style.color = '#ffffff';
+            els.prevPillMuted.style.background = '#eeeeed';
+            els.prevPillMuted.style.color = '#475569';
+            els.prevZipBtn.style.background = '#0f172a';
+            els.prevZipBtn.style.color = '#ffffff';
+          }
+        }
+
+        function setCursor(x, y, opacity, clickProgress = 0) {
+          els.simCursor.style.opacity = opacity.toFixed(3);
+          const pressScale = clickProgress > 0 && clickProgress < 1 ? 1 - 0.18 * Math.sin(clickProgress * Math.PI) : 1;
+          els.simCursor.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${pressScale.toFixed(3)})`;
+          if (clickProgress > 0 && clickProgress < 1) {
+            els.clickRipple.style.opacity = (1 - clickProgress).toFixed(3);
+            els.clickRipple.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) scale(${(0.35 + clickProgress * 1.15).toFixed(3)})`;
+          } else {
+            els.clickRipple.style.opacity = '0';
+          }
+        }
+
+        function pulseClick(t, triggerTime, duration = 0.28) {
+          if (t < triggerTime || t > triggerTime + duration) return 0;
+          return (t - triggerTime) / duration;
+        }
+
+        function showOverlay(kicker, word, sub, t, start, end) {
+          if (t < start || t > end) return;
+          const fadeIn = smooth(seg(t, start, start + 0.24));
+          const fadeOut = 1 - smooth(seg(t, end - 0.32, end));
+          const alpha = Math.min(fadeIn, fadeOut);
+          els.wordOverlay.style.opacity = alpha.toFixed(3);
+          els.beatKicker.textContent = kicker;
+          els.beatWord.textContent = word;
+          els.beatSub.textContent = sub;
+          const yOff = lerp(16, 0, fadeIn);
+          els.wordOverlay.style.transform = `translate3d(0, ${yOff.toFixed(1)}px, 0)`;
+        }
+
+        function seekTo(seconds) {
+          if (!timeline) return;
+          const t = clamp(Number(seconds) || 0, 0, timeline.duration);
+
+          // Determine phase
+          let activeAct = timeline.acts[0];
+          for (const a of timeline.acts) {
+            if (t >= a.start) activeAct = a;
+          }
+
+          // Top stage badge
+          const actIdx = timeline.acts.indexOf(activeAct);
+          els.stepLabel.textContent = activeAct.id === 'outro' ? 'UnwrittenChapters' : `0${actIdx + 1} · ${activeAct.label}`;
+
+          const darkBlend = activeAct.id === 'view' || activeAct.id === 'outro' ? 1 : 0;
+          els.bgObsidian.style.opacity = darkBlend.toFixed(3);
+          els.canvasBadge.style.color = darkBlend > 0.5 ? 'rgba(244,241,234,0.78)' : 'rgba(20,19,17,0.6)';
+          els.stepPill.style.background = darkBlend > 0.5 ? 'rgba(244,241,234,0.12)' : 'rgba(20,19,17,0.08)';
+          els.stepPill.style.color = darkBlend > 0.5 ? '#f4f1ea' : '#141311';
+          els.stepDot.style.background = darkBlend > 0.5 ? '#f4f1ea' : '#0f172a';
+
+          const badgeVis = activeAct.id === 'outro' ? 1 - smooth(seg((t - 26.5) / 3.5, 0, 0.25)) : 1;
+          els.canvasBadge.style.opacity = badgeVis.toFixed(3);
+          els.stepPill.style.opacity = badgeVis.toFixed(3);
+
+          // Reset layers
+          els.wordOverlay.style.opacity = '0';
+          els.scenePaste.style.opacity = '0';
+          els.sceneManage.style.opacity = '0';
+          els.sceneGallery.style.opacity = '0';
+          els.sceneOutro.style.opacity = '0';
+          els.browserPersp.style.opacity = '1';
+          els.lightboxModal.style.opacity = '0';
+          els.zipToast.style.opacity = '0';
+
+          // ESV marquee runs briskly across homepage and gallery
+          const mq = -((t * 62) % 620);
+          els.esvTrackHome.style.transform = `translate3d(${mq.toFixed(1)}px, 0, 0)`;
+          els.esvTrackGallery.style.transform = `translate3d(${mq.toFixed(1)}px, 0, 0)`;
+
+          let cursorX = 960;
+          let cursorY = 540;
+          let cursorOpacity = 0;
+          let clickProg = 0;
+
+          if (t < 8.5) {
+            // ==================== ACT 1: PASTE (0.0s - 8.5s) ====================
+            els.browserPersp.style.opacity = smooth(seg(t, 0.0, 0.25)).toFixed(3);
+            els.scenePaste.style.opacity = '1';
+            showOverlay('01', 'Paste.', 'Drop any public Google Drive folder link.', t, 0.12, 2.45);
+            els.urlText.textContent = 'unwrittenchapters.website';
+            els.tabTag.textContent = 'UnwrittenChapters';
+
+            const rx = lerp(4.0, 0.8, smooth(seg(t, 0.0, 1.4)));
+            const ry = lerp(-3.5, 0.3, smooth(seg(t, 0.0, 1.4)));
+            const sc = lerp(0.96, 1.0, smooth(seg(t, 0.0, 1.2)));
+            els.browserWin.style.transform = `rotateX(${rx.toFixed(2)}deg) rotateY(${ry.toFixed(2)}deg) scale(${sc.toFixed(4)})`;
+
+            // Subtle scroll on HeroGalleryMockup then fast scroll down to StudioBuilder
+            els.heroMockupScroll.style.transform = `translate3d(0, ${lerp(0, -34, smooth(seg(t, 0.2, 2.2))).toFixed(1)}px, 0)`;
+            const pageScrollY = lerp(0, -560, smooth(seg(t, 2.1, 3.2)));
+            els.pasteScrollInner.style.transform = `translate3d(0, ${pageScrollY.toFixed(1)}px, 0)`;
+
+            const focused = t >= 4.0;
+            els.driveInputBox.classList.toggle('focused', focused);
+
+            const fullDriveUrl = 'https://drive.google.com/drive/folders/1UnwrittenChaptersGallery';
+            if (t < 4.15) {
+              els.driveInputText.textContent = 'https://drive.google.com/drive/folders/...';
+              els.driveInputText.style.color = '#94a3b8';
+            } else if (t < 4.95) {
+              const chars = Math.max(14, Math.floor(fullDriveUrl.length * seg(t, 4.15, 4.95)));
+              els.driveInputText.textContent = fullDriveUrl.slice(0, chars);
+              els.driveInputText.style.color = '#0f172a';
+            } else {
+              els.driveInputText.textContent = fullDriveUrl;
+              els.driveInputText.style.color = '#0f172a';
+            }
+
+            const cBtn = pulseClick(t, 6.40, 0.28);
+            els.createBtn.style.transform = `scale(${(1 - 0.06 * Math.sin(cBtn * Math.PI)).toFixed(4)})`;
+            const scanning = t >= 6.55;
+            els.createSpinner.style.display = scanning ? 'inline-flex' : 'none';
+            els.createSpinner.style.transform = `rotate(${((t - 6.55) * 900).toFixed(1)}deg)`;
+            els.createArrow.style.display = scanning ? 'none' : 'inline-block';
+            els.createBtnLabel.textContent = scanning ? 'Scanning Drive...' : 'Create Gallery';
+            els.scanStatusPill.style.opacity = scanning ? smooth(seg(t, 6.65, 7.05)).toFixed(3) : '0';
+
+            // Exact DOM-targeted cursor
+            const [inX, inY] = stageCenterOf(els.driveInputBox, 750, 440);
+            const [btnX, btnY] = stageCenterOf(els.createBtn, 1460, 440);
+            if (t >= 3.1 && t < 5.0) {
+              cursorOpacity = smooth(seg(t, 3.1, 3.4));
+              const m = smooth(seg(t, 3.3, 3.95));
+              cursorX = lerp(1120, inX - 180, m);
+              cursorY = lerp(280, inY, m);
+              clickProg = pulseClick(t, 4.0, 0.28);
+            } else if (t >= 5.0) {
+              cursorOpacity = 1;
+              const m = smooth(seg(t, 5.1, 6.25));
+              cursorX = lerp(inX - 180, btnX, m);
+              cursorY = lerp(inY, btnY, m);
+              clickProg = cBtn;
+            }
+          } else if (t < 17.0) {
+            // ==================== ACT 2: CUSTOMIZE (8.5s - 17.0s) ====================
+            const cf = smooth(seg(t, 8.5, 8.85));
+            els.scenePaste.style.opacity = (1 - cf).toFixed(3);
+            els.sceneManage.style.opacity = cf.toFixed(3);
+            els.browserPersp.style.opacity = '1';
+            showOverlay('02', 'Customize.', 'Style palettes, layouts & privacy live.', t, 8.65, 10.80);
+            els.urlText.textContent = 'unwrittenchapters.website/g/h5z7z6ap/manage';
+            els.tabTag.textContent = 'Manage: Unwritten Chapters';
+
+            const p = seg(t, 8.5, 17.0);
+            els.browserWin.style.transform = `rotateX(${lerp(1.2, 0.5, p).toFixed(2)}deg) rotateY(${lerp(1.0, -0.5, p).toFixed(2)}deg) scale(1)`;
+
+            if (t < 11.1) setPalettePreview('ivory');
+            else if (t < 12.3) setPalettePreview('obsidian');
+            else if (t < 13.5) setPalettePreview('espresso');
+            else setPalettePreview('ivory');
+
+            const isJustified = t >= 14.4 && t < 15.05;
+            els.prevLayoutMasonry.style.background = isJustified ? 'transparent' : '#0f172a';
+            els.prevLayoutMasonry.style.color = isJustified ? '#475569' : '#ffffff';
+            els.prevLayoutJustified.style.background = isJustified ? '#0f172a' : 'transparent';
+            els.prevLayoutJustified.style.color = isJustified ? '#ffffff' : '#475569';
+            els.prevPhotoGrid.style.gridTemplateColumns = isJustified ? '1.35fr 0.85fr 1.1fr' : 'repeat(3, 1fr)';
+
+            const saved = t >= 15.65;
+            els.unsavedBadge.textContent = saved ? 'Saved' : 'Unsaved changes';
+            els.unsavedBadge.style.background = saved ? '#d1fae5' : '#fef3c7';
+            els.unsavedBadge.style.color = saved ? '#065f46' : '#92400e';
+            els.manageHeaderSaveBtn.style.opacity = saved ? '0' : '1';
+            els.manageSavedToast.style.opacity = saved ? '1' : '0';
+
+            const saveClick = pulseClick(t, 15.60, 0.26);
+            els.saveChangesBtn.style.transform = `scale(${(1 - 0.06 * Math.sin(saveClick * Math.PI)).toFixed(3)})`;
+            const viewClick = pulseClick(t, 16.50, 0.26);
+            els.manageViewBtn.style.transform = `scale(${(1 - 0.06 * Math.sin(viewClick * Math.PI)).toFixed(3)})`;
+
+            const [obsX, obsY] = stageCenterOf(els.palObsidian, 580, 620);
+            const [espX, espY] = stageCenterOf(els.palEspresso, 300, 560);
+            const [ivoX, ivoY] = stageCenterOf(els.palIvory, 300, 510);
+            const [layX, layY] = stageCenterOf(els.prevLayoutJustified, 1530, 290);
+            const [savX, savY] = stageCenterOf(els.saveChangesBtn, 620, 960);
+            const [vwX, vwY] = stageCenterOf(els.manageViewBtn, 1740, 130);
+
+            cursorOpacity = smooth(seg(t, 9.6, 9.95));
+            if (t < 11.45) {
+              const m = smooth(seg(t, 10.0, 11.0));
+              cursorX = lerp(960, obsX, m);
+              cursorY = lerp(520, obsY, m);
+              clickProg = pulseClick(t, 11.10, 0.26);
+            } else if (t < 12.65) {
+              const m = smooth(seg(t, 11.45, 12.2));
+              cursorX = lerp(obsX, espX, m);
+              cursorY = lerp(obsY, espY, m);
+              clickProg = pulseClick(t, 12.30, 0.26);
+            } else if (t < 13.8) {
+              const m = smooth(seg(t, 12.65, 13.4));
+              cursorX = lerp(espX, ivoX, m);
+              cursorY = lerp(espY, ivoY, m);
+              clickProg = pulseClick(t, 13.50, 0.26);
+            } else if (t < 15.1) {
+              const m = smooth(seg(t, 13.8, 14.35));
+              cursorX = lerp(ivoX, layX, m);
+              cursorY = lerp(ivoY, layY, m);
+              clickProg = pulseClick(t, 14.40, 0.24) || pulseClick(t, 14.95, 0.24);
+            } else if (t < 15.95) {
+              const m = smooth(seg(t, 15.1, 15.55));
+              cursorX = lerp(layX, savX, m);
+              cursorY = lerp(layY, savY, m);
+              clickProg = saveClick;
+            } else {
+              const m = smooth(seg(t, 15.95, 16.45));
+              cursorX = lerp(savX, vwX, m);
+              cursorY = lerp(savY, vwY, m);
+              clickProg = viewClick;
+            }
+          } else if (t < 26.5) {
+            // ==================== ACT 3: VIEW (17.0s - 26.5s) ====================
+            const cf = smooth(seg(t, 17.0, 17.35));
+            els.sceneManage.style.opacity = (1 - cf).toFixed(3);
+            els.sceneGallery.style.opacity = cf.toFixed(3);
+            els.browserPersp.style.opacity = '1';
+            showOverlay('03', 'View.', 'Share one clean client-ready link.', t, 17.15, 19.45);
+            els.urlText.textContent = 'unwrittenchapters.website/g/h5z7z6ap';
+            els.tabTag.textContent = 'Unwritten Chapters';
+
+            els.browserWin.style.transform = `rotateX(0deg) rotateY(0deg) scale(${lerp(0.985, 1.008, smooth(seg(t, 17.0, 18.0))).toFixed(4)})`;
+
+            const heroZoom = lerp(1.08, 1.01, easeOutCubic(seg(t, 17.0, 20.6)));
+            els.liveHeroImg.style.transform = `scale(${heroZoom.toFixed(4)})`;
+
+            // Swift scroll from Hero -> Sticky Toolbar + Edge-to-Edge Masonry Grid
+            let scrollY = 0;
+            if (t >= 20.5 && t < 21.3) {
+              scrollY = lerp(0, -900, smooth(seg(t, 20.5, 21.3)));
+            } else if (t >= 21.3) {
+              scrollY = lerp(-900, -1100, smooth(seg(t, 21.3, 22.3)));
+            }
+            els.galleryPageContent.style.transform = `translate3d(0, ${scrollY.toFixed(1)}px, 0)`;
+            const toolbarPinY = Math.max(0, -900 - scrollY);
+            els.galleryToolbar.style.transform = `translate3d(0, ${toolbarPinY.toFixed(1)}px, 0)`;
+
+            // Hero View Gallery button click
+            const heroClick = pulseClick(t, 20.40, 0.25);
+            els.viewGalleryHeroBtn.style.transform = `scale(${(1 - 0.06 * Math.sin(heroClick * Math.PI)).toFixed(3)})`;
+
+            // Favorite Heart on photo_06 (orange tulips)
+            const hoveringFav = t >= 22.1 && t < 23.1;
+            const liked = t >= 22.60;
+            if (favTileScrim) {
+              favTileScrim.style.opacity = hoveringFav ? '1' : liked ? '0.9' : '0';
+            }
+            if (favTileHeartBtn) {
+              favTileHeartBtn.classList.toggle('liked', liked);
+              favTileHeartBtn.innerHTML = liked
+                ? '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>'
+                : '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>';
+            }
+            els.toolbarFavPill.textContent = liked ? 'Favorites (1)' : 'Favorites (0)';
+            els.toolbarFavPill.style.background = liked ? '#ffe4e6' : '#eeeeed';
+            els.toolbarFavPill.style.color = liked ? '#be123c' : 'rgba(15, 23, 42, 0.72)';
+
+            // Lightbox open on photo_07 (Zenit camera)
+            if (lightboxTileScrim) {
+              lightboxTileScrim.style.opacity = t >= 23.05 && t < 23.55 ? '1' : '0';
+            }
+            const lbOpen = t >= 23.5 && t < 25.3;
+            const lbIn = smooth(seg(t, 23.5, 23.75));
+            const lbOut = 1 - smooth(seg(t, 25.05, 25.3));
+            els.lightboxModal.style.opacity = lbOpen ? Math.min(lbIn, lbOut).toFixed(3) : '0';
+            els.lightboxImg.style.transform = `scale(${lerp(0.95, 1.04, smooth(seg(t, 23.55, 24.9))).toFixed(4)})`;
+
+            // ZIP Download click & toast
+            const zipClick = pulseClick(t, 25.80, 0.25);
+            els.downloadZipBtn.style.transform = `scale(${(1 - 0.06 * Math.sin(zipClick * Math.PI)).toFixed(3)})`;
+            els.zipToast.style.opacity = t >= 25.85 ? smooth(seg(t, 25.85, 26.15)).toFixed(3) : '0';
+
+            // Exact DOM-targeted cursor
+            const [vgX, vgY] = stageCenterOf(els.viewGalleryHeroBtn, 960, 910);
+            const [hbX, hbY] = stageCenterOf(favTileHeartBtn, 1690, 260);
+            const [lbTileX, lbTileY] = stageCenterOf(lightboxTile, 420, 620);
+            const [lbCloseX, lbCloseY] = stageCenterOf(els.lightboxCloseBtn, 1785, 120);
+            const [zipX, zipY] = stageCenterOf(els.downloadZipBtn, 1700, 125);
+
+            if (t >= 18.8 && t < 21.0) {
+              cursorOpacity = smooth(seg(t, 18.8, 19.2));
+              const m = smooth(seg(t, 19.2, 20.3));
+              cursorX = lerp(1160, vgX, m);
+              cursorY = lerp(640, vgY, m);
+              clickProg = heroClick;
+            } else if (t >= 21.0 && t < 22.9) {
+              cursorOpacity = 1;
+              const m = smooth(seg(t, 21.6, 22.5));
+              cursorX = lerp(vgX, hbX, m);
+              cursorY = lerp(vgY, hbY, m);
+              clickProg = pulseClick(t, 22.60, 0.25);
+            } else if (t >= 22.9 && t < 23.8) {
+              cursorOpacity = 1;
+              const m = smooth(seg(t, 22.9, 23.45));
+              cursorX = lerp(hbX, lbTileX, m);
+              cursorY = lerp(hbY, lbTileY, m);
+              clickProg = pulseClick(t, 23.50, 0.25);
+            } else if (t >= 23.8 && t < 25.35) {
+              cursorOpacity = 1;
+              const m = smooth(seg(t, 24.4, 25.1));
+              cursorX = lerp(lbTileX, lbCloseX, m);
+              cursorY = lerp(lbTileY, lbCloseY, m);
+              clickProg = pulseClick(t, 25.20, 0.24);
+            } else if (t >= 25.35) {
+              cursorOpacity = 1;
+              const m = smooth(seg(t, 25.35, 25.75));
+              cursorX = lerp(lbCloseX, zipX, m);
+              cursorY = lerp(lbCloseY, zipY, m);
+              clickProg = zipClick;
+            }
+          } else {
+            // ==================== OUTRO (26.5s - 30.0s) ====================
+            const p = seg(t, 26.5, 30.0);
+            const fadeBrowser = 1 - smooth(seg(p, 0, 0.25));
+            els.sceneGallery.style.opacity = fadeBrowser > 0.01 ? '1' : '0';
+            els.browserPersp.style.opacity = fadeBrowser.toFixed(3);
+            els.browserWin.style.transform = `rotateX(${lerp(0, 10, smooth(seg(p, 0, 0.25))).toFixed(2)}deg) scale(${lerp(1, 0.88, smooth(seg(p, 0, 0.25))).toFixed(4)})`;
+
+            const outroIn = smooth(seg(p, 0.14, 0.40));
+            els.sceneOutro.style.opacity = outroIn.toFixed(3);
+            els.sceneOutro.style.transform = `translate3d(0, ${lerp(24, 0, outroIn).toFixed(1)}px, 0)`;
+          }
+
+          setCursor(cursorX, cursorY, cursorOpacity, clickProg);
+        }
+
+        window.seekTo = seekTo;
+
+        let playing = false;
+        let currentT = 0;
+        let lastTs = null;
+
+        function tick(now) {
+          if (!playing || !timeline) return;
+          if (lastTs !== null) {
+            currentT += (now - lastTs) / 1000;
+            if (currentT >= timeline.duration) currentT = 0;
+            seekTo(currentT);
+            syncPreviewUI();
+          }
+          lastTs = now;
+          requestAnimationFrame(tick);
+        }
+
+        function syncPreviewUI() {
+          if (!timeline) return;
+          els.previewScrubber.value = String(currentT);
+          els.previewTime.textContent = `${currentT.toFixed(1)}s / ${timeline.duration.toFixed(1)}s`;
+        }
+
+        els.previewPlayBtn.addEventListener('click', () => {
+          playing = !playing;
+          els.previewPlayBtn.textContent = playing ? '⏸ Pause' : '▶ Play';
+          lastTs = null;
+          if (playing) requestAnimationFrame(tick);
+        });
+
+        els.previewScrubber.addEventListener('input', (e) => {
+          playing = false;
+          els.previewPlayBtn.textContent = '▶ Play';
+          currentT = parseFloat(e.target.value) || 0;
+          seekTo(currentT);
+          syncPreviewUI();
+        });
+
+        async function boot() {
+          const [tlRes, mfRes] = await Promise.all([
+            fetch('timeline.json'),
+            fetch('assets/gallery_manifest.json'),
+          ]);
+          timeline = await tlRes.json();
+          manifest = await mfRes.json();
+
+          populatePhotos(manifest);
+
+          els.previewScrubber.max = String(timeline.duration);
+          window.__VIDEO_META__ = {
+            duration: timeline.duration,
+            fps: timeline.fps || 24,
+          };
+
+          if (!isRenderMode) {
+            timeline.acts.forEach((act) => {
+              const btn = document.createElement('button');
+              btn.type = 'button';
+              btn.className = 'act-jump-btn';
+              btn.textContent = act.label;
+              btn.addEventListener('click', () => {
+                currentT = act.start + 0.05;
+                seekTo(currentT);
+                syncPreviewUI();
+              });
+              els.actJumpButtons.appendChild(btn);
+            });
+          }
+
+          await document.fonts.ready;
+          const imgs = Array.from(document.querySelectorAll('img'));
+          await Promise.all(
+            imgs.map((img) => {
+              if (!img.getAttribute('src')) return Promise.resolve();
+              if (img.complete && img.naturalWidth > 0) return img.decode().catch(() => {});
+              return new Promise((resolve) => {
+                img.addEventListener('load', () => img.decode().catch(() => {}).finally(resolve), { once: true });
+                img.addEventListener('error', resolve, { once: true });
+              });
+            })
+          );
+
+          seekTo(0);
+          syncPreviewUI();
+          window.__PLAYER_READY__ = true;
+        }
+
+        boot().catch((err) => {
+          console.error('Player boot failed:', err);
+          window.__PLAYER_ERROR__ = String(err);
+        });
+      })();
+    </script>
+  </body>
+</html>
