@@ -4,7 +4,8 @@ const OPTIONAL_STORAGE_KEYS = [
   'uc_home_theme',
   'uc_intro_seen',
   'uc_recent_galleries',
-  'uc_visitor_id'
+  'uc_visitor_id',
+  'uc_visit_recorded'
 ] as const;
 
 export interface CookieConsentChoice {

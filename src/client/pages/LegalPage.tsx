@@ -189,6 +189,11 @@ export function LegalPage({
                   <strong>Abuse &amp; moderation reports:</strong> Reason, optional details, and
                   gallery slug submitted through the Report Gallery dialog.
                 </li>
+                <li>
+                  <strong>Anonymous aggregate statistics:</strong> Counts of active galleries,
+                  gallery views, favorites, and one-way hashed unique website visitors (with no raw
+                  IP addresses stored).
+                </li>
               </ul>
             </section>
 

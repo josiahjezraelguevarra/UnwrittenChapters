@@ -3,11 +3,13 @@ import {
   AlertCircle,
   ArrowDownRight,
   BookmarkCheck,
+  BookOpen,
   Camera,
   Cloud,
   Film,
   FolderKanban,
   Folders,
+  Gauge,
   HardDriveDownload,
   Heart,
   KeyRound,
@@ -31,11 +33,9 @@ import { buildSupportMailto } from '../../shared/contact';
 import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
 import { DemoVideoSection } from '../components/DemoVideoSection';
 import { HeroGalleryMockup } from '../components/HeroGalleryMockup';
-import {
-  DriveToGalleryIllustration,
-  HowItWorksIllustration
-} from '../components/HomeIllustrations';
+import { HowItWorksIllustration } from '../components/HomeIllustrations';
 import { OpeningIntro, hasSeenIntro } from '../components/OpeningIntro';
+import { SiteStatsSection } from '../components/SiteStatsSection';
 import { StudioBuilder } from '../components/StudioBuilder';
 import { VerseTickerBar } from '../components/VerseTickerBar';
 import {
@@ -85,28 +85,38 @@ const AUDIENCE_LIST = [
 ];
 
 const HOW_IT_WORKS_STEPS: Array<{
-  step: '01' | '02' | '03';
+  step: '01' | '02' | '03' | '04';
   title: string;
   body: string;
 }> = [
   {
     step: '01',
     title: 'Share your Drive folder',
-    body: 'Set folder access to "Anyone with the link → Viewer". Subfolders load automatically.'
+    body: 'Set folder access in Google Drive to "Anyone with the link → Viewer". Subfolders load automatically.'
   },
   {
     step: '02',
-    title: 'Paste 1–3 links & style',
-    body: 'Drop up to 3 links above, then pick your cover hero, layout, frame, or password.'
+    title: 'Paste 1–3 links & create',
+    body: 'Drop up to 3 public Drive folder links in the builder above and click Create Gallery—originals stay in Drive.'
   },
   {
     step: '03',
-    title: 'Share link or 4×6 QR card',
-    body: 'Send the link or print a QR card. Drive updates auto-sync in the background.'
+    title: 'Style & save Manage link',
+    body: 'In Manager, customize your cover, layout, frames, password, or download lock—and bookmark your secret Manage link.'
+  },
+  {
+    step: '04',
+    title: 'Deliver link or 4×6 QR card',
+    body: 'Send clients the Share link or a printable QR card for favorites and ZIPs. Drive updates auto-sync or refresh via Re-sync.'
   }
 ];
 
-const SYSTEM_LIMITATIONS = [
+const SYSTEM_LIMITATIONS: Array<{
+  icon: typeof Link2;
+  label: string;
+  detail: string;
+  fullWidth?: boolean;
+}> = [
   {
     icon: Link2,
     label: 'Public Drive Link Required',
@@ -142,6 +152,13 @@ const SYSTEM_LIMITATIONS = [
     label: 'No Accounts or Recovery',
     detail:
       'No logins or recovery emails. Bookmark your secret Manage link—it is the sole key to edit or delete.'
+  },
+  {
+    icon: Gauge,
+    label: 'Image & Video Loading Speed',
+    detail:
+      'Photos and videos stream directly from Google Drive—loading speed depends on each file’s size and your visitor’s network speed.',
+    fullWidth: true
   }
 ];
 
@@ -173,6 +190,7 @@ export function HomePage({
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [recent, setRecent] = useState<RecentGalleryEntry[]>(() => getRecentGalleries());
+  const [statsRefreshKey, setStatsRefreshKey] = useState(0);
   const [pendingDeleteGallery, setPendingDeleteGallery] = useState<RecentGalleryEntry | null>(null);
 
   const scrollToSection = (id: string, focusInput = false) => {
@@ -217,7 +235,6 @@ export function HomePage({
   }, [mobileMenuOpen]);
 
   const borderRule = isDark ? 'border-[#f4f1ea]/12' : 'border-[#141311]/12';
-  const dividerRule = isDark ? 'divide-[#f4f1ea]/12 border-[#f4f1ea]/12' : 'divide-[#141311]/12 border-[#141311]/12';
   const mutedText = isDark ? 'text-[#f4f1ea]/55' : 'text-[#141311]/55';
   const bodyText = isDark ? 'text-[#f4f1ea]/75' : 'text-[#141311]/72';
   const navLinkClass = `inline-flex min-h-[40px] items-center rounded-full px-3 text-sm font-medium transition ${
@@ -399,7 +416,7 @@ export function HomePage({
         <main id="top">
           {/* Editorial Hero (Title, Marketing Copy, CTA Buttons + Animated Device Mockup) */}
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <section className="py-12 sm:py-20">
+            <section className="pt-10 pb-10 sm:pt-14 sm:pb-12">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-6">
                 <p className={`text-sm font-medium ${mutedText}`}>
@@ -441,6 +458,8 @@ export function HomePage({
                     Read How It Works
                   </a>
                 </div>
+
+                <SiteStatsSection dark={isDark} refreshKey={statsRefreshKey} />
               </div>
 
               <div className="lg:col-span-6">
@@ -448,10 +467,14 @@ export function HomePage({
               </div>
             </div>
 
-            <div className={`mt-14 grid grid-cols-1 gap-6 border-t pt-6 sm:grid-cols-3 ${borderRule}`}>
-              <div className="flex items-start gap-3">
+            <div
+              className={`mt-10 grid grid-cols-1 divide-y border-t pt-6 sm:mt-12 sm:grid-cols-3 sm:divide-x sm:divide-y-0 ${borderRule} ${
+                isDark ? 'divide-[#f4f1ea]/12' : 'divide-[#141311]/10'
+              }`}
+            >
+              <div className="flex items-start gap-3 pb-4 sm:py-1 sm:pr-6">
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
                     isDark
                       ? 'border-[#f4f1ea]/15 bg-[#1b1a17] text-[#f4f1ea]'
                       : 'border-[#141311]/12 bg-white text-[#141311]'
@@ -461,14 +484,14 @@ export function HomePage({
                 </span>
                 <div>
                   <p className="text-sm font-semibold">Zero sign-up</p>
-                  <p className={`mt-1 text-sm leading-relaxed ${bodyText}`}>
+                  <p className={`mt-0.5 text-[13px] leading-relaxed ${bodyText}`}>
                     Share a gallery link with clients and keep your Manage key private.
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-3 py-4 sm:px-6 sm:py-1">
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
                     isDark
                       ? 'border-[#f4f1ea]/15 bg-[#1b1a17] text-[#f4f1ea]'
                       : 'border-[#141311]/12 bg-white text-[#141311]'
@@ -478,14 +501,14 @@ export function HomePage({
                 </span>
                 <div>
                   <p className="text-sm font-semibold">Studio styling</p>
-                  <p className={`mt-1 text-sm leading-relaxed ${bodyText}`}>
+                  <p className={`mt-0.5 text-[13px] leading-relaxed ${bodyText}`}>
                     Full-screen cover hero, 5 layouts, Polaroid &amp; mat frames, and live preview.
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-3 pt-4 sm:py-1 sm:pl-6">
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
                     isDark
                       ? 'border-[#f4f1ea]/15 bg-[#1b1a17] text-[#f4f1ea]'
                       : 'border-[#141311]/12 bg-white text-[#141311]'
@@ -495,7 +518,7 @@ export function HomePage({
                 </span>
                 <div>
                   <p className="text-sm font-semibold">Smart delivery</p>
-                  <p className={`mt-1 text-sm leading-relaxed ${bodyText}`}>
+                  <p className={`mt-0.5 text-[13px] leading-relaxed ${bodyText}`}>
                     Photo &amp; HD video views, QR print cards, favorites, and ZIP export.
                   </p>
                 </div>
@@ -521,7 +544,10 @@ export function HomePage({
                 config={config}
                 builderDark={builderDark}
                 driveInputRef={driveInputRef}
-                onGalleryCreated={() => setRecent(getRecentGalleries())}
+                onGalleryCreated={() => {
+                  setRecent(getRecentGalleries());
+                  setStatsRefreshKey((k) => k + 1);
+                }}
                 onNavigate={onNavigate}
               />
 
@@ -580,50 +606,69 @@ export function HomePage({
             id="about"
             className={`scroll-mt-20 border-b py-14 sm:py-20 ${borderRule}`}
           >
-            <div className="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:gap-12">
+            <p className={`inline-flex items-center gap-1.5 text-sm font-medium ${mutedText}`}>
+              <Sparkles className="h-3.5 w-3.5" />
+              <span>About</span>
+            </p>
+
+            <div
+              className={`mt-5 grid grid-cols-1 gap-6 border-b pb-10 sm:pb-12 lg:grid-cols-12 lg:gap-12 ${borderRule}`}
+            >
               <div className="lg:col-span-5">
-                <p className={`inline-flex items-center gap-1.5 text-sm font-medium ${mutedText}`}>
-                  <Sparkles className="h-3.5 w-3.5" />
-                  <span>About</span>
-                </p>
-                <h2 className="mt-3 text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">
-                  Give Drive folders a finished gallery experience.
+                <h2 className="tracking-tight">
+                  <span className={`inline-flex items-center gap-2 text-sm font-medium ${mutedText}`}>
+                    <BookOpen className="h-3.5 w-3.5" />
+                    <span>Why it&apos;s called</span>
+                  </span>
+                  <span className="uc-font-serif mt-1.5 block text-3xl leading-[1.08] font-semibold tracking-tight sm:text-4xl">
+                    {config.appName}
+                  </span>
                 </h2>
-                <p className={`mt-4 max-w-[46ch] text-[15px] leading-relaxed sm:text-base ${bodyText}`}>
-                  Raw Drive links feel unfinished to clients. {config.appName} wraps your folders in
-                  a clean, custom gallery while files stay safely in Google Drive.
-                </p>
-                <DriveToGalleryIllustration dark={isDark} />
               </div>
 
-              <div className="lg:col-span-7">
-                <p className={`text-sm font-medium ${mutedText}`}>
-                  Who uses it
-                </p>
-                <div className={`mt-4 divide-y border-y ${dividerRule}`}>
-                  {AUDIENCE_LIST.map((item) => {
-                    const Icon = item.icon;
-                    return (
-                      <div key={item.index} className="flex items-start gap-3.5 py-4">
-                        <span
-                          className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
-                            isDark
-                              ? 'border-[#f4f1ea]/15 bg-[#1b1a17] text-[#f4f1ea]'
-                              : 'border-[#141311]/12 bg-white text-[#141311]'
-                          }`}
-                        >
-                          <Icon className="h-4 w-4" />
-                        </span>
-                        <div className="min-w-0 flex-1">
-                          <h3 className="text-base font-medium">{item.title}</h3>
-                          <p className={`mt-1 text-sm leading-relaxed ${bodyText}`}>
-                            {item.detail}
-                          </p>
-                        </div>
-                      </div>
-                    );
-                  })}
+              <div className="lg:col-span-7 lg:pt-1">
+                <div
+                  className={`border-l-2 pl-5 sm:pl-6 ${
+                    isDark ? 'border-[#f4f1ea]/22' : 'border-[#141311]/20'
+                  }`}
+                >
+                  <p className={`max-w-[60ch] text-base leading-relaxed sm:text-[1.0625rem] ${bodyText}`}>
+                    Every wedding, milestone, and portrait session marks a story still unfolding—moments
+                    captured in photos and film rather than written in words. Raw Google Drive folders feel
+                    like loose pages; {config.appName} brings them together into a finished chapter you can
+                    share, revisit, and keep adding to as new memories unfold.
+                  </p>
                 </div>
+              </div>
+            </div>
+
+            <div className="mt-10 sm:mt-12">
+              <p className={`text-sm font-medium ${mutedText}`}>
+                Who uses it
+              </p>
+              <div className="mt-5 grid grid-cols-1 gap-x-10 gap-y-6 sm:grid-cols-2">
+                {AUDIENCE_LIST.map((item) => {
+                  const Icon = item.icon;
+                  return (
+                    <div key={item.index} className="flex items-start gap-3.5">
+                      <span
+                        className={`mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                          isDark
+                            ? 'border-[#f4f1ea]/15 bg-[#1b1a17] text-[#f4f1ea]'
+                            : 'border-[#141311]/12 bg-white text-[#141311]'
+                        }`}
+                      >
+                        <Icon className="h-4 w-4" />
+                      </span>
+                      <div className="min-w-0 flex-1">
+                        <h3 className="text-base font-medium">{item.title}</h3>
+                        <p className={`mt-1 text-sm leading-relaxed ${bodyText}`}>
+                          {item.detail}
+                        </p>
+                      </div>
+                    </div>
+                  );
+                })}
               </div>
             </div>
           </section>
@@ -638,12 +683,12 @@ export function HomePage({
                 How it works &amp; limitations
               </p>
               <h2 className="mt-3 text-2xl leading-tight font-semibold tracking-tight sm:text-3xl">
-                Three steps to publish—and what to keep in mind.
+                Four steps to publish—and what to keep in mind.
               </h2>
             </div>
 
-            {/* 3-Step Guide */}
-            <div className={`mt-10 grid grid-cols-1 gap-6 border-t pt-8 md:grid-cols-3 ${borderRule}`}>
+            {/* 4-Step Guide */}
+            <div className={`mt-10 grid grid-cols-1 gap-6 border-t pt-8 sm:grid-cols-2 lg:grid-cols-4 ${borderRule}`}>
               {HOW_IT_WORKS_STEPS.map((item) => (
                 <div key={item.step} className="space-y-3">
                   <HowItWorksIllustration step={item.step} dark={isDark} />
@@ -688,7 +733,14 @@ export function HomePage({
                 {SYSTEM_LIMITATIONS.map((lim) => {
                   const Icon = lim.icon;
                   return (
-                    <div key={lim.label} className="flex items-start gap-3">
+                    <div
+                      key={lim.label}
+                      className={`flex items-start gap-3 ${
+                        lim.fullWidth
+                          ? `border-t pt-4 sm:col-span-2 lg:col-span-3 ${borderRule}`
+                          : ''
+                      }`}
+                    >
                       <span
                         className={`mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
                           isDark

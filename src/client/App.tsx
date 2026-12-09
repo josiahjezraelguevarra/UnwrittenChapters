@@ -5,7 +5,7 @@ import type { AppPublicConfig } from '../shared/types';
 import { CookieConsentBanner } from './components/CookieConsentBanner';
 import { DonateModal } from './components/DonateModal';
 import { StatusErrorPage } from './components/StatusErrorPage';
-import { fetchAppConfig } from './lib/api';
+import { ensureSiteVisitRecorded, fetchAppConfig } from './lib/api';
 import {
   canUsePreferenceStorage,
   loadCookieConsent,
@@ -132,6 +132,7 @@ export function App() {
       .catch(() => {
         // Keep default config
       });
+    void ensureSiteVisitRecorded();
   }, []);
 
   useEffect(() => {

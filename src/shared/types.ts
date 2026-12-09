@@ -99,3 +99,16 @@ export interface RecentGalleryEntry {
   itemCount: number;
   createdAt: number;
 }
+
+export interface SiteStatsResponse {
+  activeGalleries: number;
+  totalViews: number;
+  totalFavorites: number;
+  totalVisitors: number;
+  since: string;
+}
+
+export interface RecordVisitResponse {
+  counted: boolean;
+  totalVisitors: number;
+}
