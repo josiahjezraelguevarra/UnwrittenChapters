@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { BarChart3, Eye, Heart, Images, Users } from 'lucide-react';
+import { Eye, Heart, Images, Users } from 'lucide-react';
 import type { SiteStatsResponse } from '../../shared/types';
 import { ensureSiteVisitRecorded, fetchSiteStats } from '../lib/api';
 
@@ -8,7 +8,16 @@ interface SiteStatsSectionProps {
   refreshKey?: number;
 }
 
-const NUMBER_FORMATTER = new Intl.NumberFormat('en-US');
+const EXACT_NUMBER_FORMATTER = new Intl.NumberFormat('en-US');
+const COMPACT_NUMBER_FORMATTER = new Intl.NumberFormat('en-US', {
+  notation: 'compact',
+  maximumFractionDigits: 1
+});
+
+function formatStatNumber(value: number): string {
+  if (value < 1000) return EXACT_NUMBER_FORMATTER.format(value);
+  return COMPACT_NUMBER_FORMATTER.format(value).replace(/K$/, 'k');
+}
 
 function useCountUp(target: number | null, active: boolean): number | null {
   const [displayValue, setDisplayValue] = useState<number | null>(target);
@@ -60,14 +69,14 @@ function useCountUp(target: number | null, active: boolean): number | null {
 }
 
 export function SiteStatsSection({ dark, refreshKey = 0 }: SiteStatsSectionProps) {
-  const sectionRef = useRef<HTMLElement>(null);
+  const containerRef = useRef<HTMLDListElement>(null);
   const [stats, setStats] = useState<SiteStatsResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [failed, setFailed] = useState(false);
   const [visible, setVisible] = useState(false);
 
   useEffect(() => {
-    const el = sectionRef.current;
+    const el = containerRef.current;
     if (!el || typeof IntersectionObserver === 'undefined') {
       setVisible(true);
       return;
@@ -125,122 +134,89 @@ export function SiteStatsSection({ dark, refreshKey = 0 }: SiteStatsSectionProps
   const totalFavorites = useCountUp(stats ? stats.totalFavorites : null, visible);
   const totalVisitors = useCountUp(stats ? stats.totalVisitors : null, visible);
 
-  const borderRule = dark ? 'border-[#f4f1ea]/12' : 'border-[#141311]/12';
   const mutedText = dark ? 'text-[#f4f1ea]/55' : 'text-[#141311]/55';
-  const bodyText = dark ? 'text-[#f4f1ea]/75' : 'text-[#141311]/72';
-  const cardSurface = dark
-    ? 'border-[#f4f1ea]/12 bg-[#181714]'
-    : 'border-[#141311]/12 bg-white';
-  const iconBox = dark
-    ? 'border-[#f4f1ea]/15 bg-[#22201c] text-[#f4f1ea]'
-    : 'border-[#141311]/12 bg-[#f8f6f2] text-[#141311]';
   const skeletonBar = dark ? 'bg-[#f4f1ea]/12' : 'bg-[#141311]/10';
-  const badgeStyle = dark
-    ? 'border-[#f4f1ea]/16 bg-[#1b1a17] text-[#f4f1ea]/75'
-    : 'border-[#141311]/14 bg-white text-[#141311]/72';
 
   const metrics: Array<{
     key: string;
     label: string;
-    detail: string;
     value: number | null;
+    rawValue: number | null;
     icon: typeof Images;
   }> = [
     {
       key: 'galleries',
       label: 'Active galleries',
-      detail: 'Live client albums',
       value: activeGalleries,
+      rawValue: stats?.activeGalleries ?? null,
       icon: Images
     },
     {
       key: 'views',
       label: 'Gallery views',
-      detail: 'Total album opens',
       value: totalViews,
+      rawValue: stats?.totalViews ?? null,
       icon: Eye
     },
     {
       key: 'favorites',
-      label: 'Hearted photos',
-      detail: 'Client picks saved',
+      label: 'Favorites',
       value: totalFavorites,
+      rawValue: stats?.totalFavorites ?? null,
       icon: Heart
     },
     {
       key: 'visitors',
-      label: 'Website visitors',
-      detail: 'Unique browsers',
+      label: 'Visitors',
       value: totalVisitors,
+      rawValue: stats?.totalVisitors ?? null,
       icon: Users
     }
   ];
 
-  const sinceLabel = stats?.since || 'December 2026';
-
   return (
-    <section
-      ref={sectionRef}
+    <dl
+      ref={containerRef}
       id="stats"
       aria-label="Platform statistics"
-      className={`border-t py-10 sm:py-12 ${borderRule}`}
+      className="mt-10 grid grid-cols-2 gap-x-6 gap-y-4 pt-2 sm:mt-12 sm:grid-cols-4"
     >
-      <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-        <p className={`inline-flex items-center gap-1.5 text-sm font-medium ${mutedText}`}>
-          <BarChart3 className="h-3.5 w-3.5" />
-          <span>Platform activity</span>
-        </p>
-
-        <span
-          className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${badgeStyle}`}
-        >
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-1.5 rounded-full bg-emerald-500"
-          />
-          <span>All metrics started {sinceLabel}</span>
-        </span>
-      </div>
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        {metrics.map((metric) => {
-          const Icon = metric.icon;
-          return (
-            <div
-              key={metric.key}
-              className={`rounded-2xl border p-4 transition-colors sm:p-5 ${cardSurface}`}
+      {metrics.map((metric) => {
+        const Icon = metric.icon;
+        const exactLabel =
+          !loading && !failed && metric.rawValue !== null && metric.rawValue >= 1000
+            ? EXACT_NUMBER_FORMATTER.format(metric.rawValue)
+            : undefined;
+        return (
+          <div key={metric.key} className="group flex flex-col-reverse">
+            <dt
+              className={`mt-1.5 flex items-center gap-1.5 text-[11px] font-medium whitespace-nowrap ${mutedText}`}
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className={`text-xs font-medium sm:text-sm ${bodyText}`}>
-                  {metric.label}
-                </span>
+              <Icon
+                aria-hidden="true"
+                className="h-3 w-3 shrink-0 opacity-60 transition-opacity duration-200 group-hover:opacity-95"
+              />
+              <span>{metric.label}</span>
+            </dt>
+            <dd
+              title={exactLabel}
+              aria-label={exactLabel}
+              className="uc-font-serif min-h-[1.625rem] text-2xl leading-none font-semibold tracking-tight lining-nums tabular-nums sm:text-[1.625rem]"
+            >
+              {loading ? (
                 <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-xl border ${iconBox}`}
-                >
-                  <Icon className="h-3.5 w-3.5" />
-                </span>
-              </div>
-
-              <div className="mt-3 min-h-[2.25rem] sm:min-h-[2.5rem]">
-                {loading ? (
-                  <div
-                    aria-hidden="true"
-                    className={`h-8 w-20 animate-pulse rounded-lg sm:h-9 ${skeletonBar}`}
-                  />
-                ) : (
-                  <p className="uc-font-serif text-2xl leading-none font-semibold tracking-tight tabular-nums sm:text-3xl">
-                    {failed || metric.value === null
-                      ? '—'
-                      : NUMBER_FORMATTER.format(metric.value)}
-                  </p>
-                )}
-              </div>
-
-              <p className={`mt-2 text-xs ${mutedText}`}>{metric.detail}</p>
-            </div>
-          );
-        })}
-      </div>
-    </section>
+                  aria-hidden="true"
+                  className={`inline-block h-6 w-12 animate-pulse rounded-md ${skeletonBar}`}
+                />
+              ) : failed || metric.value === null ? (
+                '—'
+              ) : (
+                formatStatNumber(metric.value)
+              )}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
   );
 }

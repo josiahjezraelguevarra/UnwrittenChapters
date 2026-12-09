@@ -416,7 +416,7 @@ export function HomePage({
         <main id="top">
           {/* Editorial Hero (Title, Marketing Copy, CTA Buttons + Animated Device Mockup) */}
           <div className="mx-auto max-w-6xl px-4 sm:px-6">
-            <section className="py-12 sm:py-20">
+            <section className="pt-10 pb-10 sm:pt-14 sm:pb-12">
             <div className="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
               <div className="lg:col-span-6">
                 <p className={`text-sm font-medium ${mutedText}`}>
@@ -458,6 +458,8 @@ export function HomePage({
                     Read How It Works
                   </a>
                 </div>
+
+                <SiteStatsSection dark={isDark} refreshKey={statsRefreshKey} />
               </div>
 
               <div className="lg:col-span-6">
@@ -465,10 +467,14 @@ export function HomePage({
               </div>
             </div>
 
-            <div className={`mt-14 grid grid-cols-1 gap-6 border-t pt-6 sm:grid-cols-3 ${borderRule}`}>
-              <div className="flex items-start gap-3">
+            <div
+              className={`mt-10 grid grid-cols-1 divide-y border-t pt-6 sm:mt-12 sm:grid-cols-3 sm:divide-x sm:divide-y-0 ${borderRule} ${
+                isDark ? 'divide-[#f4f1ea]/12' : 'divide-[#141311]/10'
+              }`}
+            >
+              <div className="flex items-start gap-3 pb-4 sm:py-1 sm:pr-6">
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
                     isDark
                       ? 'border-[#f4f1ea]/15 bg-[#1b1a17] text-[#f4f1ea]'
                       : 'border-[#141311]/12 bg-white text-[#141311]'
@@ -478,14 +484,14 @@ export function HomePage({
                 </span>
                 <div>
                   <p className="text-sm font-semibold">Zero sign-up</p>
-                  <p className={`mt-1 text-sm leading-relaxed ${bodyText}`}>
+                  <p className={`mt-0.5 text-[13px] leading-relaxed ${bodyText}`}>
                     Share a gallery link with clients and keep your Manage key private.
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-3 py-4 sm:px-6 sm:py-1">
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
                     isDark
                       ? 'border-[#f4f1ea]/15 bg-[#1b1a17] text-[#f4f1ea]'
                       : 'border-[#141311]/12 bg-white text-[#141311]'
@@ -495,14 +501,14 @@ export function HomePage({
                 </span>
                 <div>
                   <p className="text-sm font-semibold">Studio styling</p>
-                  <p className={`mt-1 text-sm leading-relaxed ${bodyText}`}>
+                  <p className={`mt-0.5 text-[13px] leading-relaxed ${bodyText}`}>
                     Full-screen cover hero, 5 layouts, Polaroid &amp; mat frames, and live preview.
                   </p>
                 </div>
               </div>
-              <div className="flex items-start gap-3">
+              <div className="flex items-start gap-3 pt-4 sm:py-1 sm:pl-6">
                 <span
-                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border ${
+                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border ${
                     isDark
                       ? 'border-[#f4f1ea]/15 bg-[#1b1a17] text-[#f4f1ea]'
                       : 'border-[#141311]/12 bg-white text-[#141311]'
@@ -512,15 +518,13 @@ export function HomePage({
                 </span>
                 <div>
                   <p className="text-sm font-semibold">Smart delivery</p>
-                  <p className={`mt-1 text-sm leading-relaxed ${bodyText}`}>
+                  <p className={`mt-0.5 text-[13px] leading-relaxed ${bodyText}`}>
                     Photo &amp; HD video views, QR print cards, favorites, and ZIP export.
                   </p>
                 </div>
               </div>
             </div>
             </section>
-
-            <SiteStatsSection dark={isDark} refreshKey={statsRefreshKey} />
 
             <DemoVideoSection dark={isDark} onNavigate={onNavigate} />
           </div>
