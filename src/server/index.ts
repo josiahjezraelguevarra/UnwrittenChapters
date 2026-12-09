@@ -3,6 +3,7 @@ import { SUPPORT_EMAIL } from '../shared/contact';
 import { bibleRouter } from './routes/bible';
 import { galleriesRouter, isDriveError } from './routes/galleries';
 import { mediaRouter } from './routes/media';
+import { statsRouter } from './routes/stats';
 import type { Env } from './types';
 
 const app = new Hono<{ Bindings: Env }>();
@@ -145,6 +146,7 @@ app.get('/api/health', (c) => c.json({ ok: true }));
 app.route('/api', bibleRouter);
 app.route('/api', galleriesRouter);
 app.route('/api', mediaRouter);
+app.route('/api', statsRouter);
 
 app.all('/api/*', (c) => c.json({ error: 'API route not found.' }, 404));
 

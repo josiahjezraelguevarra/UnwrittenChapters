@@ -12,12 +12,16 @@ import type {
   GalleryViewResponse,
   MediaItem,
   PublicGalleryConfig,
-  RecentGalleryEntry
+  RecentGalleryEntry,
+  RecordVisitResponse,
+  SiteStatsResponse
 } from '../../shared/types';
 import { canUsePreferenceStorage } from './cookieConsent';
 
 const VISITOR_KEY = 'uc_visitor_id';
 const RECENT_KEY = 'uc_recent_galleries';
+const VISIT_RECORDED_KEY = 'uc_visit_recorded';
+const VISIT_SESSION_KEY = 'uc_visit_recorded_session';
 
 export class ApiError extends Error {
   status: number;
@@ -311,4 +315,66 @@ export function mediaFullUrl(slug: string, fileId: string, download = false): st
   return `/api/media/${encodeURIComponent(slug)}/${encodeURIComponent(fileId)}?variant=full${
     download ? '&download=1' : ''
   }`;
+}
+
+export async function fetchSiteStats(signal?: AbortSignal): Promise<SiteStatsResponse> {
+  const res = await fetch('/api/stats', { signal });
+  return parseJson<SiteStatsResponse>(res);
+}
+
+let inFlightVisitPromise: Promise<RecordVisitResponse | null> | null = null;
+
+function hasRecordedVisitFlag(): boolean {
+  try {
+    if (canUsePreferenceStorage() && localStorage.getItem(VISIT_RECORDED_KEY) === '1') {
+      return true;
+    }
+    if (sessionStorage.getItem(VISIT_SESSION_KEY) === '1') {
+      return true;
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+  return false;
+}
+
+function markVisitRecordedFlag(): void {
+  try {
+    sessionStorage.setItem(VISIT_SESSION_KEY, '1');
+    if (canUsePreferenceStorage()) {
+      localStorage.setItem(VISIT_RECORDED_KEY, '1');
+    }
+  } catch {
+    // Ignore storage access errors
+  }
+}
+
+export function ensureSiteVisitRecorded(): Promise<RecordVisitResponse | null> {
+  if (hasRecordedVisitFlag()) {
+    return Promise.resolve(null);
+  }
+  if (inFlightVisitPromise) {
+    return inFlightVisitPromise;
+  }
+
+  const allowPreferences = canUsePreferenceStorage();
+  const payload = allowPreferences ? { visitorId: getOrCreateVisitorId() } : {};
+
+  inFlightVisitPromise = fetch('/api/stats/visit', {
+    method: 'POST',
+    credentials: 'same-origin',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload)
+  })
+    .then((res) => parseJson<RecordVisitResponse>(res))
+    .then((data) => {
+      markVisitRecordedFlag();
+      return data;
+    })
+    .catch(() => null)
+    .finally(() => {
+      inFlightVisitPromise = null;
+    });
+
+  return inFlightVisitPromise;
 }

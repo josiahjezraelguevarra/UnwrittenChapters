@@ -68,6 +68,7 @@ import {
   invalidateGalleryCache,
   saveManifestCache
 } from '../storage';
+import { invalidateStatsCache } from './stats';
 
 export const galleriesRouter = new Hono<{ Bindings: Env }>();
 
@@ -682,6 +683,7 @@ galleriesRouter.post('/galleries', async (c) => {
     .run();
 
   await saveManifestCache(c.env.CACHE, row);
+  invalidateStatsCache(c.env.DB);
   await setAdminCookieForSlug(c, slug, adminTokenHash);
   if (passwordHash) {
     await setUnlockCookieForSlug(c, slug, passwordHash);
@@ -785,6 +787,9 @@ galleriesRouter.get('/galleries/:slug', async (c) => {
     c.env.DB.prepare('UPDATE galleries SET view_count = view_count + 1 WHERE id = ?1')
       .bind(row.id)
       .run()
+      .then(() => {
+        invalidateStatsCache(c.env.DB);
+      })
   );
 
   if (row.auto_sync !== 0 && Date.now() - row.synced_at >= AUTO_SYNC_STALE_MS) {
@@ -925,6 +930,8 @@ galleriesRouter.post('/galleries/:slug/likes', async (c) => {
   )
     .bind(row.id, driveFileId)
     .first<{ cnt: number }>();
+
+  invalidateStatsCache(c.env.DB);
 
   return c.json({
     liked,
@@ -1281,6 +1288,7 @@ galleriesRouter.delete('/galleries/:slug', async (c) => {
 
   await c.env.DB.prepare('DELETE FROM galleries WHERE id = ?1').bind(row.id).run();
   await invalidateGalleryCache(c.env.CACHE, row.slug);
+  invalidateStatsCache(c.env.DB);
   clearAdminCookieForSlug(c, row.slug);
   return c.json({ deleted: true });
 });
@@ -1355,6 +1363,7 @@ galleriesRouter.post('/moderation/:slug/block', async (c) => {
     .bind(slug)
     .run();
   await invalidateGalleryCache(c.env.CACHE, slug);
+  invalidateStatsCache(c.env.DB);
 
   return c.json({ blocked: true, slug });
 });

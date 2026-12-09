@@ -146,12 +146,24 @@ export function GallerySurface({
     previewImageMap?.[fileId] || mediaThumbUrl(slug, fileId, width);
 
   const toolbarRef = useRef<HTMLElement>(null);
+  const mainRef = useRef<HTMLElement>(null);
   const internalGridRef = useRef<HTMLDivElement>(null);
   const activeGridRef = gridRef ?? internalGridRef;
+  const scrollRafRef = useRef<number | null>(null);
+  const scrollCleanupRef = useRef<(() => void) | null>(null);
+  const scrollTokenRef = useRef(0);
   const [showScrollTop, setShowScrollTop] = useState(false);
+  const [heroSlidingOut, setHeroSlidingOut] = useState(false);
+  const [gallerySlideActive, setGallerySlideActive] = useState(false);
   const [galleryRevealed, setGalleryRevealed] = useState(
     previewMode || heroStyle !== 'fullscreen'
   );
+
+  useEffect(() => {
+    return () => {
+      scrollCleanupRef.current?.();
+    };
+  }, []);
 
   useEffect(() => {
     if (previewMode) return;
@@ -225,8 +237,99 @@ export function GallerySurface({
   }, [previewMode, activeGridRef, filteredItems, layout]);
 
   const scrollToGallery = () => {
+    scrollCleanupRef.current?.();
+    const token = ++scrollTokenRef.current;
     setGalleryRevealed(true);
-    toolbarRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+
+    const target = toolbarRef.current;
+    if (!target) return;
+
+    const reducedMotion = Boolean(
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    );
+    if (reducedMotion) {
+      target.scrollIntoView({ behavior: 'auto', block: 'start' });
+      target.focus({ preventScroll: true });
+      return;
+    }
+
+    const startY = window.scrollY;
+    const targetY = Math.max(0, target.getBoundingClientRect().top + window.scrollY);
+    const distance = targetY - startY;
+
+    if (Math.abs(distance) < 4) {
+      setHeroSlidingOut(false);
+      target.focus({ preventScroll: true });
+      return;
+    }
+
+    setHeroSlidingOut(true);
+    setGallerySlideActive(true);
+
+    const scrollKeys = new Set([
+      'ArrowUp',
+      'ArrowDown',
+      'PageUp',
+      'PageDown',
+      'Home',
+      'End',
+      ' '
+    ]);
+
+    const cleanup = () => {
+      if (scrollRafRef.current !== null) {
+        cancelAnimationFrame(scrollRafRef.current);
+        scrollRafRef.current = null;
+      }
+      window.removeEventListener('wheel', onUserInterrupt);
+      window.removeEventListener('touchstart', onUserInterrupt);
+      window.removeEventListener('keydown', onKeyInterrupt);
+      if (scrollCleanupRef.current === cleanup) {
+        scrollCleanupRef.current = null;
+      }
+    };
+
+    const onUserInterrupt = () => {
+      scrollTokenRef.current += 1;
+      cleanup();
+      setHeroSlidingOut(false);
+    };
+
+    const onKeyInterrupt = (event: KeyboardEvent) => {
+      if (scrollKeys.has(event.key)) {
+        onUserInterrupt();
+      }
+    };
+
+    scrollCleanupRef.current = cleanup;
+    window.addEventListener('wheel', onUserInterrupt, { passive: true });
+    window.addEventListener('touchstart', onUserInterrupt, { passive: true });
+    window.addEventListener('keydown', onKeyInterrupt);
+
+    const duration = 760;
+    let startTime: number | null = null;
+
+    const step = (now: number) => {
+      if (token !== scrollTokenRef.current) return;
+      if (startTime === null) startTime = now;
+      const progress = Math.min(1, (now - startTime) / duration);
+      const eased =
+        progress < 0.5
+          ? 8 * progress * progress * progress * progress
+          : 1 - Math.pow(-2 * progress + 2, 4) / 2;
+
+      window.scrollTo({ top: startY + distance * eased, behavior: 'instant' });
+
+      if (progress < 1) {
+        scrollRafRef.current = requestAnimationFrame(step);
+      } else {
+        cleanup();
+        setHeroSlidingOut(false);
+        target.focus({ preventScroll: true });
+      }
+    };
+
+    scrollRafRef.current = requestAnimationFrame(step);
   };
 
   const hasSubfolders = folders.length > 1;
@@ -378,7 +481,11 @@ export function GallerySurface({
             {renderBrandHeader()}
           </div>
 
-          <div className="relative z-10 mx-auto flex max-w-3xl flex-1 flex-col items-center justify-center px-5 py-10 text-center">
+          <div
+            className={`relative z-10 mx-auto flex max-w-3xl flex-1 flex-col items-center justify-center px-5 py-10 text-center uc-hero-content-transition ${
+              heroSlidingOut ? 'uc-hero-content-exit' : ''
+            }`}
+          >
             {renderStudioEyebrow(true)}
             <h1
               className={`font-bold tracking-tight ${
@@ -405,11 +512,15 @@ export function GallerySurface({
             </p>
           </div>
 
-          <div className="relative z-10 flex justify-center pb-8 sm:pb-12">
+          <div
+            className={`relative z-10 flex justify-center pb-8 sm:pb-12 uc-hero-content-transition ${
+              heroSlidingOut ? 'uc-hero-content-exit' : ''
+            }`}
+          >
             <button
               type="button"
               onClick={previewMode ? undefined : scrollToGallery}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/35 bg-black/35 px-5 text-xs font-semibold tracking-wide text-white backdrop-blur-md transition hover:bg-black/55"
+              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/35 bg-black/35 px-5 text-xs font-semibold tracking-wide text-white backdrop-blur-md transition hover:bg-black/55 active:scale-[0.97]"
             >
               <span>View Gallery</span>
               <ChevronDown className="uc-hero-bounce h-4 w-4" />
@@ -542,8 +653,9 @@ export function GallerySurface({
       <nav
         ref={toolbarRef}
         id="gallery-toolbar"
+        tabIndex={-1}
         aria-label="Gallery filters and actions"
-        className="sticky top-0 z-20 border-b backdrop-blur-md transition-colors"
+        className="sticky top-0 z-20 border-b backdrop-blur-md transition-colors focus:outline-none"
         style={{
           backgroundColor: hexToRgba(tokens.surface, 0.9),
           borderColor: tokens.border
@@ -552,7 +664,7 @@ export function GallerySurface({
         <div
           className={`mx-auto flex max-w-6xl flex-col gap-2 px-3 py-2.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between ${
             previewMode ? '' : 'sm:px-6 sm:py-3'
-          }`}
+          } ${gallerySlideActive ? 'uc-toolbar-slide-up' : ''}`}
         >
           <div className="flex items-center gap-1.5 overflow-x-auto pb-0.5 sm:flex-wrap sm:gap-2 sm:overflow-visible sm:pb-0">
             {(
@@ -743,7 +855,13 @@ export function GallerySurface({
 
       {/* Main Grid */}
       <main
-        className={
+        ref={mainRef}
+        onAnimationEnd={(e) => {
+          if (e.target === e.currentTarget && e.animationName === 'uc-gallery-slide-up') {
+            setGallerySlideActive(false);
+          }
+        }}
+        className={`${
           previewMode
             ? isNoGap
               ? 'w-full p-0'
@@ -751,7 +869,7 @@ export function GallerySurface({
             : isNoGap
               ? 'w-full p-0'
               : 'w-full py-6'
-        }
+        } ${gallerySlideActive ? 'uc-gallery-slide-up' : ''}`}
         style={
           !previewMode && !isNoGap ? { paddingLeft: gapCss, paddingRight: gapCss } : undefined
         }
@@ -828,7 +946,13 @@ export function GallerySurface({
         ) : (
           <div
             ref={activeGridRef}
-            className={`${gridContainerClass} ${galleryRevealed ? 'uc-slide-reveal' : 'opacity-0'}`}
+            className={`${gridContainerClass} ${
+              gallerySlideActive
+                ? 'opacity-100'
+                : galleryRevealed
+                  ? 'uc-slide-reveal'
+                  : 'opacity-0'
+            }`}
             style={gridContainerStyle}
           >
             {filteredItems.map((item, idx) => {

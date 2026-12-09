@@ -24,6 +24,7 @@ function createMemoryKV(): KVNamespace {
 function createMemoryDB() {
   const galleries = new Map<string, GalleryRow>();
   const likes = new Set<string>();
+  const siteVisitors = new Set<string>();
 
   return {
     prepare(sql: string) {
@@ -52,6 +53,34 @@ function createMemoryDB() {
               if (key.startsWith(`${gid}:${fid}:`)) cnt += 1;
             }
             return { cnt } as unknown as T;
+          }
+          if (sql.includes('active_galleries') && sql.includes('total_views')) {
+            const now = Number(args[0] ?? Date.now());
+            let activeGalleries = 0;
+            let totalViews = 0;
+            for (const g of galleries.values()) {
+              if (g.status === 'active' && (g.expires_at === null || g.expires_at > now)) {
+                activeGalleries += 1;
+              }
+              if (g.status !== 'blocked') {
+                totalViews += g.view_count;
+              }
+            }
+            return { active_galleries: activeGalleries, total_views: totalViews } as unknown as T;
+          }
+          if (sql.includes('total_favorites')) {
+            let totalFavorites = 0;
+            for (const key of likes) {
+              const [gid] = key.split(':');
+              const g = galleries.get(gid);
+              if (g && g.status !== 'blocked') {
+                totalFavorites += 1;
+              }
+            }
+            return { total_favorites: totalFavorites } as unknown as T;
+          }
+          if (sql.includes('total_visitors')) {
+            return { total_visitors: siteVisitors.size } as unknown as T;
           }
           return null;
         },
@@ -163,12 +192,27 @@ function createMemoryDB() {
             if (existing) {
               existing.admin_token_hash = args[0] as string;
             }
+          } else if (sql.includes('view_count = view_count + 1')) {
+            const existing = galleries.get(args[0] as string);
+            if (existing) {
+              existing.view_count += 1;
+            }
+          } else if (sql.startsWith('INSERT OR IGNORE INTO site_visitors')) {
+            const hash = args[0] as string;
+            const existed = siteVisitors.has(hash);
+            siteVisitors.add(hash);
+            return { success: true, meta: { changes: existed ? 0 : 1 } };
           } else if (sql.startsWith('INSERT INTO likes')) {
             likes.add(`${args[0]}:${args[1]}:${args[2]}`);
           } else if (sql.startsWith('DELETE FROM likes')) {
             likes.delete(`${args[0]}:${args[1]}:${args[2]}`);
           } else if (sql.startsWith('DELETE FROM galleries')) {
             galleries.delete(args[0] as string);
+            for (const key of Array.from(likes)) {
+              if (key.startsWith(`${args[0] as string}:`)) {
+                likes.delete(key);
+              }
+            }
           } else if (sql.includes("status = 'blocked'")) {
             const slug = args[0] as string;
             for (const g of galleries.values()) {
@@ -1026,5 +1070,145 @@ describe('Gallery API & Media Proxy security', () => {
     expect(unknownRes.status).toBe(404);
     expect(await unknownRes.text()).toContain('SPA');
     expect(assetsFetch).toHaveBeenCalledTimes(5);
+  });
+
+  it('tracks aggregate site stats (active galleries, views, favorites, unique visitors) with zero KV writes', async () => {
+    const putSpy = vi.spyOn(env.CACHE, 'put');
+
+    // Initial stats start at zero with December 2026 label
+    const initialRes = await app.request('/api/stats', {}, env);
+    expect(initialRes.status).toBe(200);
+    expect(await initialRes.json()).toEqual({
+      activeGalleries: 0,
+      totalViews: 0,
+      totalFavorites: 0,
+      totalVisitors: 0,
+      since: 'December 2026'
+    });
+
+    // Record first unique visitor
+    const visit1 = await app.request(
+      '/api/stats/visit',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' },
+        body: JSON.stringify({ visitorId: 'visitor_alpha_1234' })
+      },
+      env
+    );
+    expect(visit1.status).toBe(200);
+    expect(await visit1.json()).toEqual({ counted: true, totalVisitors: 1 });
+
+    // Repeat visit from the same visitorId is deduplicated
+    const visitRepeat = await app.request(
+      '/api/stats/visit',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' },
+        body: JSON.stringify({ visitorId: 'visitor_alpha_1234' })
+      },
+      env
+    );
+    expect(visitRepeat.status).toBe(200);
+    expect(await visitRepeat.json()).toEqual({ counted: false, totalVisitors: 1 });
+
+    // Bot user agents are ignored
+    const botVisit = await app.request(
+      '/api/stats/visit',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'User-Agent': 'Googlebot/2.1' },
+        body: JSON.stringify({ visitorId: 'visitor_bot_123456' })
+      },
+      env
+    );
+    expect(botVisit.status).toBe(200);
+    expect(await botVisit.json()).toEqual({ counted: false, totalVisitors: 1 });
+
+    // Second unique visitor increments totalVisitors
+    const visit2 = await app.request(
+      '/api/stats/visit',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'User-Agent': 'Mozilla/5.0' },
+        body: JSON.stringify({ visitorId: 'visitor_bravo_5678' })
+      },
+      env
+    );
+    expect(visit2.status).toBe(200);
+    expect(await visit2.json()).toEqual({ counted: true, totalVisitors: 2 });
+
+    // Create two galleries (active + blocked) and verify view & favorite counts
+    const g1Res = await app.request(
+      '/api/galleries',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          driveUrl: 'https://drive.google.com/drive/folders/folderABC12345'
+        })
+      },
+      env
+    );
+    expect(g1Res.status).toBe(201);
+    const g1 = (await g1Res.json()) as {
+      slug: string;
+      gallery: { coverFileId: string };
+    };
+
+    const g2Res = await app.request(
+      '/api/galleries',
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          driveUrl: 'https://drive.google.com/drive/folders/folderABC12345'
+        })
+      },
+      env
+    );
+    expect(g2Res.status).toBe(201);
+    const g2 = (await g2Res.json()) as { slug: string };
+
+    // View g1 twice (with waitUntil flush) and favorite one photo
+    const pendingViews: Promise<unknown>[] = [];
+    const execCtx = {
+      waitUntil: (p: Promise<unknown>) => pendingViews.push(p)
+    } as unknown as ExecutionContext;
+    await app.fetch(new Request(`http://localhost/api/galleries/${g1.slug}`), env, execCtx);
+    await app.fetch(new Request(`http://localhost/api/galleries/${g1.slug}`), env, execCtx);
+    await Promise.all(pendingViews);
+
+    const likeRes = await app.request(
+      `/api/galleries/${g1.slug}/likes`,
+      {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ fileId: g1.gallery.coverFileId, visitorId: 'visitor_alpha_1234' })
+      },
+      env
+    );
+    expect(likeRes.status).toBe(200);
+
+    // Block g2 -> excluded from activeGalleries
+    const modEnv: Env = { ...env, ADMIN_MODERATION_KEY: 'mod-secret-key' };
+    const blockRes = await app.request(
+      `/api/moderation/${g2.slug}/block`,
+      { method: 'POST', headers: { Authorization: 'Bearer mod-secret-key' } },
+      modEnv
+    );
+    expect(blockRes.status).toBe(200);
+
+    putSpy.mockClear();
+    const finalStatsRes = await app.request('/api/stats', {}, env);
+    expect(finalStatsRes.status).toBe(200);
+    expect(await finalStatsRes.json()).toEqual({
+      activeGalleries: 1,
+      totalViews: 2,
+      totalFavorites: 1,
+      totalVisitors: 2,
+      since: 'December 2026'
+    });
+    expect(putSpy).not.toHaveBeenCalled();
   });
 });

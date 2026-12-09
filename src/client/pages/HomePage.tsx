@@ -35,6 +35,7 @@ import { DemoVideoSection } from '../components/DemoVideoSection';
 import { HeroGalleryMockup } from '../components/HeroGalleryMockup';
 import { HowItWorksIllustration } from '../components/HomeIllustrations';
 import { OpeningIntro, hasSeenIntro } from '../components/OpeningIntro';
+import { SiteStatsSection } from '../components/SiteStatsSection';
 import { StudioBuilder } from '../components/StudioBuilder';
 import { VerseTickerBar } from '../components/VerseTickerBar';
 import {
@@ -189,6 +190,7 @@ export function HomePage({
   const menuButtonRef = useRef<HTMLButtonElement>(null);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [recent, setRecent] = useState<RecentGalleryEntry[]>(() => getRecentGalleries());
+  const [statsRefreshKey, setStatsRefreshKey] = useState(0);
   const [pendingDeleteGallery, setPendingDeleteGallery] = useState<RecentGalleryEntry | null>(null);
 
   const scrollToSection = (id: string, focusInput = false) => {
@@ -518,6 +520,8 @@ export function HomePage({
             </div>
             </section>
 
+            <SiteStatsSection dark={isDark} refreshKey={statsRefreshKey} />
+
             <DemoVideoSection dark={isDark} onNavigate={onNavigate} />
           </div>
 
@@ -536,7 +540,10 @@ export function HomePage({
                 config={config}
                 builderDark={builderDark}
                 driveInputRef={driveInputRef}
-                onGalleryCreated={() => setRecent(getRecentGalleries())}
+                onGalleryCreated={() => {
+                  setRecent(getRecentGalleries());
+                  setStatsRefreshKey((k) => k + 1);
+                }}
                 onNavigate={onNavigate}
               />
 
