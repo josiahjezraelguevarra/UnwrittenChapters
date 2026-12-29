@@ -77,6 +77,7 @@ export interface GallerySurfaceProps {
   filteredItems: MediaItem[];
   gridRef?: RefObject<HTMLDivElement | null>;
   previewMode?: boolean;
+  manageMode?: boolean;
   previewViewport?: 'desktop' | 'mobile';
   previewImageMap?: Record<string, string>;
   zipProgress?: ZipProgress | null;
@@ -112,6 +113,7 @@ export function GallerySurface({
   filteredItems,
   gridRef,
   previewMode = false,
+  manageMode = false,
   previewViewport = 'desktop',
   previewImageMap,
   zipProgress = null,
@@ -396,7 +398,7 @@ export function GallerySurface({
 
       <button
         type="button"
-        onClick={previewMode ? undefined : onOpenDonate}
+        onClick={previewMode && !manageMode ? undefined : onOpenDonate}
         className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition hover:opacity-85"
         style={{
           borderColor: tokens.border,
@@ -434,7 +436,13 @@ export function GallerySurface({
 
   return (
     <div
-      className={`${previewMode ? 'min-h-full' : 'min-h-screen pb-[calc(5.5rem+env(safe-area-inset-bottom))]'} transition-colors duration-200`}
+      className={`${
+        previewMode
+          ? 'min-h-full'
+          : manageMode
+            ? 'min-h-screen pb-[calc(7.5rem+env(safe-area-inset-bottom))]'
+            : 'min-h-screen pb-[calc(5.5rem+env(safe-area-inset-bottom))]'
+      } transition-colors duration-200`}
       style={
         {
           backgroundColor: tokens.bg,
@@ -508,7 +516,7 @@ export function GallerySurface({
               {photoCount} {photoCount === 1 ? 'photo' : 'photos'}
               {videoCount > 0 ? ` · ${videoCount} ${videoCount === 1 ? 'video' : 'videos'}` : ''}
               {hasSubfolders ? ` · ${folders.length} chapters` : ''}
-              {!previewMode ? ` · ${gallery.viewCount + 1} views` : ''}
+              {!previewMode ? ` · ${manageMode ? gallery.viewCount : gallery.viewCount + 1} views` : ''}
             </p>
           </div>
 
@@ -594,7 +602,7 @@ export function GallerySurface({
                     {photoCount} {photoCount === 1 ? 'photo' : 'photos'}
                     {videoCount > 0 ? ` · ${videoCount} ${videoCount === 1 ? 'video' : 'videos'}` : ''}
                     {hasSubfolders ? ` · ${folders.length} folders` : ''}
-                    {!previewMode ? ` · ${gallery.viewCount + 1} views` : ''}
+                    {!previewMode ? ` · ${manageMode ? gallery.viewCount : gallery.viewCount + 1} views` : ''}
                   </p>
                 </div>
                 <div className={isMobilePreview ? '' : 'md:col-span-5'}>
@@ -641,7 +649,7 @@ export function GallerySurface({
                   {photoCount} {photoCount === 1 ? 'photo' : 'photos'}
                   {videoCount > 0 ? ` · ${videoCount} ${videoCount === 1 ? 'video' : 'videos'}` : ''}
                   {hasSubfolders ? ` · ${folders.length} folders` : ''}
-                  {!previewMode ? ` · ${gallery.viewCount + 1} views` : ''}
+                  {!previewMode ? ` · ${manageMode ? gallery.viewCount : gallery.viewCount + 1} views` : ''}
                 </p>
               </div>
             )}
@@ -1261,7 +1269,9 @@ export function GallerySurface({
           type="button"
           aria-label="Scroll back to top"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className="fixed right-4 bottom-16 z-30 flex h-11 w-11 items-center justify-center rounded-full border shadow-lg backdrop-blur-md transition hover:scale-105"
+          className={`fixed right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border shadow-lg backdrop-blur-md transition hover:scale-105 ${
+            manageMode ? 'bottom-24 sm:right-6' : 'bottom-16'
+          }`}
           style={{
             backgroundColor: hexToRgba(tokens.surface, 0.92),
             borderColor: tokens.border,
@@ -1272,7 +1282,7 @@ export function GallerySurface({
         </button>
       )}
 
-      {!previewMode && (
+      {!previewMode && !manageMode && (
         <VerseTickerBar
           dark={tokens.isDarkSurface}
           customColors={{

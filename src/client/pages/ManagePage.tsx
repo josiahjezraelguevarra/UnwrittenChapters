@@ -1,32 +1,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from 'react';
 import {
-  ArrowLeft,
   Check,
-  Columns2,
   Copy,
-  Download,
-  ExternalLink,
-  Eye,
-  FileText,
   Heart,
   KeyRound,
-  LayoutGrid,
   Lock,
-  Maximize,
-  Maximize2,
-  Minimize2,
-  Monitor,
   Palette,
-  Plus,
-  QrCode,
-  RefreshCw,
-  RotateCcw,
-  Rows3,
-  Save,
+  Share2,
   ShieldCheck,
-  Smartphone,
-  Square,
-  Trash2,
+  SlidersHorizontal,
   X
 } from 'lucide-react';
 import type {
@@ -38,24 +20,31 @@ import type {
   GalleryHeroStyle,
   GalleryLayout,
   GalleryTheme,
+  MediaItem,
   PublicGalleryConfig
 } from '../../shared/types';
 import { sanitizeHexColor, type GalleryPalettePreset } from '../../shared/customization';
 import { ConfirmDeleteModal } from '../components/ConfirmDeleteModal';
-import { CustomSelect, type CustomSelectOption } from '../components/CustomSelect';
-import {
-  GalleryStyleControls,
-  type GalleryStyleValues
-} from '../components/GalleryStyleControls';
+import type { CustomSelectOption } from '../components/CustomSelect';
+import type { GalleryStyleValues } from '../components/GalleryStyleControls';
 import { GallerySurface, type MediaFilter } from '../components/GallerySurface';
+import { PhotoLightboxModal } from '../components/PhotoLightboxModal';
 import { QrShareModal } from '../components/QrShareModal';
 import { StatusErrorPage } from '../components/StatusErrorPage';
 import { SupportErrorAlert } from '../components/SupportErrorAlert';
-import { ToggleField } from '../components/ToggleField';
 import {
-  EXPIRY_SELECT_OPTIONS,
-  LAYOUT_SELECT_OPTIONS
-} from '../config/galleryOptions';
+  ManageGlassDock,
+  type ManagePanelId
+} from '../components/manage/ManageGlassDock';
+import { ManageGlassDrawer } from '../components/manage/ManageGlassDrawer';
+import {
+  AccessPanel,
+  DesignPanel,
+  DetailsPanel,
+  FavoritesPanel,
+  SharePanel
+} from '../components/manage/ManagePanels';
+import { EXPIRY_SELECT_OPTIONS } from '../config/galleryOptions';
 import {
   ApiError,
   deleteGallery,
@@ -72,10 +61,57 @@ import { usePageSeo } from '../lib/seo';
 
 interface ManagePageProps {
   slug: string;
+  appName?: string;
+  feedbackFormUrl?: string;
+  reportFormUrl?: string;
+  onOpenDonate?: () => void;
   onNavigate: (path: string) => void;
 }
 
-export function ManagePage({ slug, onNavigate }: ManagePageProps) {
+const PANEL_META: Record<
+  ManagePanelId,
+  { title: string; subtitle: string; Icon: typeof Palette; showFormFooter: boolean }
+> = {
+  design: {
+    title: 'Design',
+    subtitle: 'Layout, palette, framing & typography',
+    Icon: Palette,
+    showFormFooter: true
+  },
+  details: {
+    title: 'Details',
+    subtitle: 'Title, cover photo, branding & Drive links',
+    Icon: SlidersHorizontal,
+    showFormFooter: true
+  },
+  access: {
+    title: 'Access & Privacy',
+    subtitle: 'Permissions, password, expiry & security',
+    Icon: Lock,
+    showFormFooter: true
+  },
+  favorites: {
+    title: 'Client Favorites',
+    subtitle: 'Review picks & export for Lightroom',
+    Icon: Heart,
+    showFormFooter: false
+  },
+  share: {
+    title: 'Share & Status',
+    subtitle: 'Links, QR print card & Drive sync',
+    Icon: Share2,
+    showFormFooter: false
+  }
+};
+
+export function ManagePage({
+  slug,
+  appName = 'UnwrittenChapters',
+  feedbackFormUrl,
+  reportFormUrl,
+  onOpenDonate,
+  onNavigate
+}: ManagePageProps) {
   const initialHashToken = window.location.hash.replace(/^#/, '').trim();
   const initialCreated =
     new URLSearchParams(window.location.search).get('created') === '1';
@@ -100,15 +136,17 @@ export function ManagePage({ slug, onNavigate }: ManagePageProps) {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [toast, setToast] = useState('');
+  const toastTimerRef = useRef<number | null>(null);
 
   const [title, setTitle] = useState('');
 
   usePageSeo({
-    title: title ? `Manage ${title} — UnwrittenChapters` : 'Manage Gallery — UnwrittenChapters',
+    title: title ? `Manage ${title} — ${appName}` : `Manage Gallery — ${appName}`,
     description: 'Manage gallery settings, theme customization, password lock, and client favorites.',
     robots: 'noindex, nofollow',
     canonicalPath: null
   });
+
   const [description, setDescription] = useState('');
   const [brandName, setBrandName] = useState('');
   const [brandUrl, setBrandUrl] = useState('');
@@ -143,18 +181,32 @@ export function ManagePage({ slug, onNavigate }: ManagePageProps) {
   const [confirmDeleteOpen, setConfirmDeleteOpen] = useState(false);
   const [qrOpen, setQrOpen] = useState(false);
   const [deleting, setDeleting] = useState(false);
+  const [lightboxPhotoId, setLightboxPhotoId] = useState<string | null>(null);
 
   const [previewFilter, setPreviewFilter] = useState<MediaFilter>('all');
   const [previewFolderPath, setPreviewFolderPath] = useState<string>('__ALL__');
+  const [searchQuery, setSearchQuery] = useState('');
   const [previewViewport, setPreviewViewport] = useState<'desktop' | 'mobile'>('desktop');
-  const [previewFullscreen, setPreviewFullscreen] = useState(false);
-  const [activeTab, setActiveTab] = useState<'details' | 'design' | 'access'>('design');
+  const [activePanel, setActivePanel] = useState<ManagePanelId | null>(null);
   const [designSection, setDesignSection] = useState<'layout' | 'colors' | 'framing'>('layout');
+  const [dockCollapsed, setDockCollapsed] = useState(false);
 
-  const showToast = (msg: string) => {
+  const formRef = useRef<HTMLFormElement>(null);
+
+  useEffect(() => {
+    return () => {
+      if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    };
+  }, []);
+
+  const showToast = useCallback((msg: string) => {
     setToast(msg);
-    setTimeout(() => setToast(''), 3000);
-  };
+    if (toastTimerRef.current !== null) window.clearTimeout(toastTimerRef.current);
+    toastTimerRef.current = window.setTimeout(() => {
+      setToast('');
+      toastTimerRef.current = null;
+    }, 3200);
+  }, []);
 
   const applyGalleryToForm = useCallback((g: PublicGalleryConfig) => {
     setTitle(g.title);
@@ -218,15 +270,6 @@ export function ManagePage({ slug, onNavigate }: ManagePageProps) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [slug]);
 
-  useEffect(() => {
-    if (!previewFullscreen) return;
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setPreviewFullscreen(false);
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [previewFullscreen]);
-
   const manageExpiryOptions: CustomSelectOption<string>[] = useMemo(() => {
     const currentLabel = data?.gallery.expiresAt
       ? `Keep current (expires ${new Date(data.gallery.expiresAt).toLocaleDateString()})`
@@ -265,22 +308,29 @@ export function ManagePage({ slug, onNavigate }: ManagePageProps) {
     );
   }, [data]);
 
-  const previewFilteredItems = useMemo(() => {
+  const filteredItems = useMemo(() => {
     if (!data) return [];
-    return data.items
-      .filter((item) => {
-        if (previewFolderPath !== '__ALL__' && item.folderPath !== previewFolderPath) {
-          return false;
-        }
-        if (previewFilter === 'image' && item.kind !== 'image') return false;
-        if (previewFilter === 'video' && item.kind !== 'video') return false;
-        if (previewFilter === 'favorites' && !previewLikedSet.has(item.id)) return false;
-        return true;
-      })
-      .slice(0, 30);
-  }, [data, previewFolderPath, previewFilter, previewLikedSet]);
+    const q = searchQuery.trim().toLowerCase();
+    return data.items.filter((item) => {
+      if (previewFolderPath !== '__ALL__' && item.folderPath !== previewFolderPath) {
+        return false;
+      }
+      if (previewFilter === 'image' && item.kind !== 'image') return false;
+      if (previewFilter === 'video' && item.kind !== 'video') return false;
+      if (previewFilter === 'favorites' && !previewLikedSet.has(item.id)) return false;
+      if (q && !item.name.toLowerCase().includes(q) && !item.folderPath.toLowerCase().includes(q)) {
+        return false;
+      }
+      return true;
+    });
+  }, [data, previewFolderPath, previewFilter, previewLikedSet, searchQuery]);
 
-  const previewGallery: PublicGalleryConfig | null = useMemo(() => {
+  const lightboxPhotos = useMemo(
+    () => filteredItems.filter((item) => item.kind === 'image'),
+    [filteredItems]
+  );
+
+  const liveGallery: PublicGalleryConfig | null = useMemo(() => {
     if (!data) return null;
     return {
       ...data.gallery,
@@ -397,74 +447,139 @@ export function ManagePage({ slug, onNavigate }: ManagePageProps) {
     return () => window.removeEventListener('beforeunload', onBeforeUnload);
   }, [hasUnsavedChanges]);
 
-  const resetDraft = () => {
+  const resetDraft = useCallback(() => {
     if (!data) return;
     applyGalleryToForm(data.gallery);
     setDriveSources(savedDriveSources);
-  };
+    showToast('Unsaved changes discarded.');
+  }, [data, applyGalleryToForm, savedDriveSources, showToast]);
 
-  const handleSave = async (e?: FormEvent) => {
-    e?.preventDefault();
-    setSaving(true);
-    setError('');
-    const cleanedSources = driveSources.map((s) => s.trim()).filter(Boolean);
-    const sourcesChanged = cleanedSources.join('|') !== savedDriveSources.join('|');
-    try {
-      const res = await updateManageGallery(slug, {
-        title,
-        description,
-        brandName,
-        brandUrl,
-        layout,
-        theme,
-        fontPreset,
-        accentColor: sanitizeHexColor(accentColor),
-        backgroundColor: sanitizeHexColor(backgroundColor),
-        surfaceColor: sanitizeHexColor(surfaceColor),
-        textColor: sanitizeHexColor(textColor),
-        heroStyle,
-        cardStyle,
-        captionMode,
-        gridGap,
-        cardRadius,
-        coverFileId: coverFileId || undefined,
-        allowDownload,
-        allowLikes,
-        autoSync,
-        ...(sourcesChanged && cleanedSources.length > 0 ? { driveUrls: cleanedSources } : {}),
-        ...(expiryAction === 'never'
-          ? { expiresInDays: null }
-          : expiryAction
-            ? { expiresInDays: Number(expiryAction) }
-            : {}),
-        ...(clearPassword
-          ? { clearPassword: true }
-          : newPassword.trim()
-            ? { password: newPassword.trim() }
-            : {})
-      });
-      setData((prev) =>
-        prev
-          ? {
-              ...prev,
-              gallery: res.gallery,
-              ...(res.items ? { items: res.items } : {}),
-              ...(res.folders ? { folders: res.folders } : {})
-            }
-          : prev
-      );
-      if (res.driveSources) {
-        setDriveSources(res.driveSources);
-        setSavedDriveSources(res.driveSources);
+  const handleSave = useCallback(
+    async (e?: FormEvent) => {
+      e?.preventDefault();
+      if (!title.trim()) {
+        setActivePanel('details');
+        setError('Gallery title cannot be empty.');
+        return;
       }
-      applyGalleryToForm(res.gallery);
-      showToast(sourcesChanged ? 'Saved & synced updated Drive folders.' : 'Gallery settings saved.');
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : 'Failed to save changes.');
-    } finally {
-      setSaving(false);
+      setSaving(true);
+      setError('');
+      const cleanedSources = driveSources.map((s) => s.trim()).filter(Boolean);
+      const sourcesChanged = cleanedSources.join('|') !== savedDriveSources.join('|');
+      try {
+        const res = await updateManageGallery(slug, {
+          title,
+          description,
+          brandName,
+          brandUrl,
+          layout,
+          theme,
+          fontPreset,
+          accentColor: sanitizeHexColor(accentColor),
+          backgroundColor: sanitizeHexColor(backgroundColor),
+          surfaceColor: sanitizeHexColor(surfaceColor),
+          textColor: sanitizeHexColor(textColor),
+          heroStyle,
+          cardStyle,
+          captionMode,
+          gridGap,
+          cardRadius,
+          coverFileId: coverFileId || undefined,
+          allowDownload,
+          allowLikes,
+          autoSync,
+          ...(sourcesChanged && cleanedSources.length > 0 ? { driveUrls: cleanedSources } : {}),
+          ...(expiryAction === 'never'
+            ? { expiresInDays: null }
+            : expiryAction
+              ? { expiresInDays: Number(expiryAction) }
+              : {}),
+          ...(clearPassword
+            ? { clearPassword: true }
+            : newPassword.trim()
+              ? { password: newPassword.trim() }
+              : {})
+        });
+        setData((prev) =>
+          prev
+            ? {
+                ...prev,
+                gallery: res.gallery,
+                ...(res.items ? { items: res.items } : {}),
+                ...(res.folders ? { folders: res.folders } : {})
+              }
+            : prev
+        );
+        if (res.driveSources) {
+          setDriveSources(res.driveSources);
+          setSavedDriveSources(res.driveSources);
+        }
+        applyGalleryToForm(res.gallery);
+        showToast(
+          sourcesChanged ? 'Saved & synced updated Drive folders.' : 'Gallery settings saved.'
+        );
+      } catch (err) {
+        setError(err instanceof ApiError ? err.message : 'Failed to save changes.');
+      } finally {
+        setSaving(false);
+      }
+    },
+    [
+      title,
+      driveSources,
+      savedDriveSources,
+      slug,
+      description,
+      brandName,
+      brandUrl,
+      layout,
+      theme,
+      fontPreset,
+      accentColor,
+      backgroundColor,
+      surfaceColor,
+      textColor,
+      heroStyle,
+      cardStyle,
+      captionMode,
+      gridGap,
+      cardRadius,
+      coverFileId,
+      allowDownload,
+      allowLikes,
+      autoSync,
+      expiryAction,
+      clearPassword,
+      newPassword,
+      applyGalleryToForm,
+      showToast
+    ]
+  );
+
+  const triggerSave = useCallback(() => {
+    if (formRef.current) {
+      formRef.current.requestSubmit();
+    } else {
+      void handleSave();
     }
-  };
+  }, [handleSave]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 's') {
+        if (data && hasUnsavedChanges && !saving) {
+          e.preventDefault();
+          triggerSave();
+        }
+        return;
+      }
+      if (e.key === 'Escape' && activePanel && !lightboxPhotoId && !qrOpen && !confirmDeleteOpen) {
+        setActivePanel(null);
+      }
+    };
+    window.addEventListener('keydown', onKeyDown);
+    return () => window.removeEventListener('keydown', onKeyDown);
+  }, [data, hasUnsavedChanges, saving, triggerSave, activePanel, lightboxPhotoId, qrOpen, confirmDeleteOpen]);
 
   const handleSync = async () => {
     setSyncing(true);
@@ -520,6 +635,30 @@ export function ManagePage({ slug, onNavigate }: ManagePageProps) {
     }
   };
 
+  const handleCopyShare = async () => {
+    await navigator.clipboard.writeText(`${window.location.origin}/g/${slug}`);
+    setCopiedShare(true);
+    showToast('Client Share Link copied.');
+    setTimeout(() => setCopiedShare(false), 2000);
+  };
+
+  const handleCopyManage = async () => {
+    if (!sessionManageToken) return;
+    await navigator.clipboard.writeText(
+      `${window.location.origin}/g/${slug}/manage#${sessionManageToken}`
+    );
+    setCopiedManage(true);
+    showToast('Secret Manage Link copied.');
+    setTimeout(() => setCopiedManage(false), 2000);
+  };
+
+  const handleCopyLightroom = async () => {
+    await navigator.clipboard.writeText(likedItems.map((item) => item.name).join(', '));
+    setCopiedLightroom(true);
+    showToast('Favorite filenames copied for Lightroom.');
+    setTimeout(() => setCopiedLightroom(false), 2000);
+  };
+
   const escapeCsvCell = (raw: string): string => {
     const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
     return `"${safe.replace(/"/g, '""')}"`;
@@ -551,6 +690,24 @@ export function ManagePage({ slug, onNavigate }: ManagePageProps) {
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
+  };
+
+  const handleOpenItem = (item: MediaItem) => {
+    if (item.kind === 'image') {
+      // Ensure photo is visible in lightboxPhotos; if opened from Favorites while filtered, reset filter
+      if (!lightboxPhotos.some((p) => p.id === item.id)) {
+        setPreviewFolderPath('__ALL__');
+        setPreviewFilter('all');
+        setSearchQuery('');
+      }
+      setLightboxPhotoId(item.id);
+      return;
+    }
+    const suffix =
+      previewFolderPath !== '__ALL__'
+        ? `?folder=${encodeURIComponent(previewFolderPath)}`
+        : '';
+    onNavigate(`/g/${slug}/view/${item.id}${suffix}`);
   };
 
   if (authRequired) {
@@ -596,7 +753,7 @@ export function ManagePage({ slug, onNavigate }: ManagePageProps) {
               value={tokenInput}
               onChange={(e) => setTokenInput(e.target.value)}
               placeholder="Paste token or full manage URL"
-              className="min-h-[44px] w-full rounded-xl border border-stone-300 px-3 text-sm"
+              className="uc-input min-h-[44px]"
             />
             {authError && (
               <p role="alert" className="text-xs font-medium text-red-600">
@@ -606,7 +763,7 @@ export function ManagePage({ slug, onNavigate }: ManagePageProps) {
             <button
               type="submit"
               disabled={authenticating}
-              className="min-h-[44px] w-full rounded-xl bg-slate-900 text-sm font-semibold text-white disabled:opacity-50"
+              className="min-h-[44px] w-full rounded-xl bg-slate-900 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
             >
               {authenticating ? 'Verifying...' : 'Open Manager'}
             </button>
@@ -618,59 +775,57 @@ export function ManagePage({ slug, onNavigate }: ManagePageProps) {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-stone-50">
-        <header className="border-b border-stone-200 bg-white">
-          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-            <div className="flex items-center gap-3">
-              <div className="h-10 w-10 animate-pulse rounded-lg bg-stone-200" />
-              <div className="space-y-1.5">
-                <div className="h-5 w-48 animate-pulse rounded bg-stone-200" />
-                <div className="h-3.5 w-64 animate-pulse rounded bg-stone-200/80" />
+      <div className="relative min-h-screen w-full bg-stone-50 pb-28">
+        {/* Full-Bleed Hero Skeleton */}
+        <header className="border-b border-stone-200 bg-stone-100/80">
+          <div className="mx-auto flex min-h-[56svh] max-w-6xl flex-col justify-between px-4 py-8 sm:px-6">
+            <div className="flex items-center justify-between gap-4">
+              <div className="flex items-center gap-2.5">
+                <div className="h-7 w-7 animate-pulse rounded-md bg-stone-200" />
+                <div className="h-4 w-36 animate-pulse rounded bg-stone-200" />
               </div>
+              <div className="h-9 w-24 animate-pulse rounded-full bg-stone-200" />
             </div>
-            <div className="flex items-center gap-2">
-              <div className="h-10 w-28 animate-pulse rounded-xl bg-stone-200" />
-              <div className="h-10 w-32 animate-pulse rounded-xl bg-stone-200" />
-              <div className="h-10 w-28 animate-pulse rounded-xl bg-stone-200" />
+            <div className="mx-auto flex w-full max-w-xl flex-col items-center gap-3 py-12">
+              <div className="h-3 w-28 animate-pulse rounded bg-stone-200" />
+              <div className="h-12 w-3/4 animate-pulse rounded-xl bg-stone-200" />
+              <div className="h-4 w-2/3 animate-pulse rounded bg-stone-200/80" />
             </div>
+            <div className="mx-auto h-10 w-32 animate-pulse rounded-full bg-stone-200" />
           </div>
         </header>
-        <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
-          <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-            <div className="space-y-4 rounded-2xl border border-stone-200 bg-white p-6 xl:col-span-5">
-              <div className="h-6 w-40 animate-pulse rounded bg-stone-200" />
-              <div className="h-10 w-full animate-pulse rounded-xl bg-stone-100" />
-              <div className="grid grid-cols-2 gap-2">
-                {Array.from({ length: 6 }).map((_, i) => (
-                  <div key={i} className="h-12 animate-pulse rounded-xl bg-stone-200/70" />
-                ))}
-              </div>
-              <div className="h-32 w-full animate-pulse rounded-xl bg-stone-100" />
-            </div>
-            <div className="overflow-hidden rounded-2xl border border-stone-200 bg-white xl:col-span-7">
-              <div className="h-12 border-b border-stone-200 bg-stone-100/80" />
-              <div className="space-y-4 p-6">
-                <div className="h-36 animate-pulse rounded-xl bg-stone-200/80" />
-                <div className="grid grid-cols-3 gap-3">
-                  {Array.from({ length: 6 }).map((_, i) => (
-                    <div key={i} className="aspect-[4/3] animate-pulse rounded-xl bg-stone-200/80" />
-                  ))}
-                </div>
-              </div>
-            </div>
+
+        {/* Grid Skeleton */}
+        <main className="w-full px-4 py-6">
+          <div className="masonry-columns">
+            {['aspect-[3/4]', 'aspect-[4/3]', 'aspect-[4/5]', 'aspect-square', 'aspect-[3/4]', 'aspect-[4/3]', 'aspect-[4/5]', 'aspect-[4/3]'].map(
+              (aspect, i) => (
+                <div
+                  key={i}
+                  className={`masonry-item w-full animate-pulse rounded-xl bg-stone-200/80 ${aspect}`}
+                />
+              )
+            )}
           </div>
         </main>
+
+        {/* Floating Glass Dock Skeleton */}
+        <div
+          aria-hidden="true"
+          className="uc-liquid-glass-dock fixed inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-40 h-[58px] animate-pulse rounded-[1.85rem] sm:inset-x-auto sm:bottom-5 sm:left-1/2 sm:h-[54px] sm:w-[620px] sm:-translate-x-1/2 sm:rounded-full"
+        />
       </div>
     );
   }
 
-  if (!data) {
+  if (!data || !liveGallery) {
     return (
       <StatusErrorPage
         code="404"
         variant="error"
         title="Unable to Open Manage Page"
         message={error || 'Unauthorized or gallery not found.'}
+        appName={appName}
         supportContext={`Manage /g/${slug}`}
         onNavigateHome={() => onNavigate('/')}
         primaryAction={{
@@ -682,866 +837,326 @@ export function ManagePage({ slug, onNavigate }: ManagePageProps) {
     );
   }
 
+  const styleValues: GalleryStyleValues = {
+    theme,
+    fontPreset,
+    accentColor,
+    backgroundColor,
+    surfaceColor,
+    textColor,
+    heroStyle,
+    cardStyle,
+    captionMode,
+    gridGap,
+    cardRadius
+  };
+
+  const handleStyleChange = <K extends keyof GalleryStyleValues>(
+    key: K,
+    val: GalleryStyleValues[K]
+  ) => {
+    if (key === 'theme') setTheme(val as GalleryTheme);
+    else if (key === 'fontPreset') setFontPreset(val as GalleryFontPreset);
+    else if (key === 'accentColor') setAccentColor(val as string);
+    else if (key === 'backgroundColor') setBackgroundColor(val as string);
+    else if (key === 'surfaceColor') setSurfaceColor(val as string);
+    else if (key === 'textColor') setTextColor(val as string);
+    else if (key === 'heroStyle') setHeroStyle(val as GalleryHeroStyle);
+    else if (key === 'cardStyle') setCardStyle(val as GalleryCardStyle);
+    else if (key === 'captionMode') setCaptionMode(val as GalleryCaptionMode);
+    else if (key === 'gridGap') setGridGap(val as GalleryGridGap);
+    else if (key === 'cardRadius') setCardRadius(val as GalleryCardRadius);
+  };
+
+  const handleApplyPalette = (palette: GalleryPalettePreset) => {
+    setTheme(palette.theme);
+    setBackgroundColor(palette.backgroundColor);
+    setSurfaceColor(palette.surfaceColor);
+    setTextColor(palette.textColor);
+    setAccentColor(palette.accentColor);
+  };
+
+  const isMobileFrame = previewViewport === 'mobile';
+  const activePanelMeta = activePanel ? PANEL_META[activePanel] : null;
+  const ActivePanelIcon = activePanelMeta?.Icon;
+
+  const galleryCanvas = (
+    <GallerySurface
+      slug={slug}
+      appName={appName}
+      gallery={liveGallery}
+      items={data.items}
+      folders={data.folders}
+      likeCounts={data.likeCounts}
+      visitorLikes={previewLikedSet}
+      layout={layout}
+      onLayoutChange={setLayout}
+      mediaFilter={previewFilter}
+      onMediaFilterChange={setPreviewFilter}
+      selectedFolderPath={previewFolderPath}
+      onSelectedFolderPathChange={setPreviewFolderPath}
+      searchQuery={searchQuery}
+      onSearchQueryChange={setSearchQuery}
+      filteredItems={filteredItems}
+      manageMode
+      previewMode={isMobileFrame}
+      previewViewport={previewViewport}
+      onOpenItem={handleOpenItem}
+      onOpenDonate={onOpenDonate}
+      onNavigateHome={() => onNavigate('/')}
+      feedbackFormUrl={feedbackFormUrl}
+      reportFormUrl={reportFormUrl}
+    />
+  );
+
   return (
-    <div className="min-h-screen bg-stone-50 text-slate-900">
-      <header className="border-b border-stone-200 bg-white">
-        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-4 sm:px-6">
-          <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => onNavigate('/')}
-              aria-label="Back to home"
-              className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-stone-200 hover:bg-stone-100"
-            >
-              <ArrowLeft className="h-4 w-4" />
-            </button>
-            <img src="/logo.svg" alt="" className="hidden h-7 w-7 shrink-0 object-contain sm:block" />
-            <div>
-              <h1 className="text-lg font-bold">Manage: {data.gallery.title}</h1>
-              <div className="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-slate-500">
-                <span>
-                  {data.gallery.itemCount} items · {data.gallery.viewCount} views · Synced{' '}
-                  {new Date(data.gallery.syncedAt).toLocaleDateString()}
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                    data.gallery.hasPassword
-                      ? 'bg-amber-100 text-amber-800'
-                      : 'bg-emerald-100 text-emerald-800'
-                  }`}
-                >
-                  {data.gallery.hasPassword ? 'Password Locked' : 'Public Link'}
-                </span>
-                <span
-                  className={`rounded-full px-2 py-0.5 text-[10px] font-semibold ${
-                    data.gallery.allowDownload
-                      ? 'bg-stone-100 text-slate-700'
-                      : 'bg-rose-100 text-rose-800'
-                  }`}
-                >
-                  {data.gallery.allowDownload ? 'Downloads On' : 'View-Only'}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2">
-            {hasUnsavedChanges && (
-              <button
-                type="button"
-                disabled={saving}
-                onClick={() => void handleSave()}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-amber-500 px-3.5 text-xs font-semibold text-white shadow-xs transition hover:bg-amber-600 disabled:opacity-50"
-              >
-                <Save className="h-3.5 w-3.5" />
-                <span>{saving ? 'Saving...' : 'Save Changes'}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={handleSync}
-              disabled={syncing}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 text-xs font-semibold hover:bg-stone-100 disabled:opacity-50"
-            >
-              <RefreshCw className={`h-3.5 w-3.5 ${syncing ? 'animate-spin' : ''}`} />
-              <span>{syncing ? 'Syncing...' : 'Sync Drive'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={async () => {
-                await navigator.clipboard.writeText(`${window.location.origin}/g/${slug}`);
-                setCopiedShare(true);
-                setTimeout(() => setCopiedShare(false), 2000);
-              }}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 text-xs font-semibold hover:bg-stone-100"
-            >
-              {copiedShare ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              <span>{copiedShare ? 'Copied Share' : 'Copy Share Link'}</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setQrOpen(true)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 text-xs font-semibold hover:bg-stone-100"
-            >
-              <QrCode className="h-3.5 w-3.5" />
-              <span>QR &amp; Card</span>
-            </button>
-            {sessionManageToken && (
-              <button
-                type="button"
-                onClick={async () => {
-                  await navigator.clipboard.writeText(
-                    `${window.location.origin}/g/${slug}/manage#${sessionManageToken}`
-                  );
-                  setCopiedManage(true);
-                  setTimeout(() => setCopiedManage(false), 2000);
-                }}
-                className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 text-xs font-semibold hover:bg-stone-100"
-              >
-                {copiedManage ? <Check className="h-3.5 w-3.5" /> : <KeyRound className="h-3.5 w-3.5" />}
-                <span>{copiedManage ? 'Copied Manage' : 'Copy Manage Link'}</span>
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => onNavigate(`/g/${slug}`)}
-              className="inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-slate-900 px-3.5 text-xs font-semibold text-white hover:bg-slate-800"
-            >
-              <span>View Gallery</span>
-              <ExternalLink className="h-3.5 w-3.5" />
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="mx-auto max-w-7xl space-y-8 px-4 py-8 sm:px-6">
-        {justCreated && (
-          <div className="rounded-2xl border border-emerald-300/80 bg-emerald-50/90 p-5 text-emerald-950 shadow-2xs">
-            <div className="flex flex-wrap items-start justify-between gap-3">
-              <div className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700" />
-                <div>
-                  <h2 className="text-sm font-bold">
-                    Gallery Ready ({data.gallery.itemCount} items synced from Drive)
-                  </h2>
-                  <p className="mt-0.5 text-xs text-emerald-900/80">
-                    Customize your gallery colors, typography, layout, and privacy below. Because
-                    there are no logins, bookmark or copy your <strong>Secret Manage Link</strong>{' '}
-                    to return later.
-                  </p>
+    <div className={isMobileFrame ? 'min-h-screen bg-[#11100e] px-4 py-8 pb-32' : 'min-h-screen'}>
+      {/* Floating Top-Center Notification Stack */}
+      {(justCreated || toast || error) && (
+        <div
+          className={`fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 z-50 flex w-[min(94vw,34rem)] -translate-x-1/2 flex-col gap-2.5 ${
+            activePanel ? 'lg:left-[calc(50%-208px)]' : ''
+          }`}
+        >
+          {justCreated && (
+            <div className="uc-home-dark uc-liquid-glass-panel uc-glass-panel-in overflow-hidden rounded-3xl border border-emerald-400/35 p-4 text-[#f4f1ea]">
+              <div className="relative z-10 flex items-start justify-between gap-3">
+                <div className="flex items-start gap-2.5">
+                  <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-500/20 text-emerald-300">
+                    <ShieldCheck className="h-4 w-4" />
+                  </span>
+                  <div>
+                    <h2 className="text-xs font-bold text-[#f4f1ea]">
+                      Gallery Ready ({data.gallery.itemCount} items synced)
+                    </h2>
+                    <p className="mt-0.5 text-[11px] leading-relaxed text-[#f4f1ea]/70">
+                      Use the floating bar below to customize. Save your{' '}
+                      <strong className="text-[#f4f1ea]">Secret Manage Link</strong> to return later.
+                    </p>
+                  </div>
                 </div>
-              </div>
-              <button
-                type="button"
-                aria-label="Dismiss new gallery banner"
-                onClick={() => setJustCreated(false)}
-                className="flex h-8 w-8 items-center justify-center rounded-lg text-emerald-800/70 hover:bg-emerald-200/60 hover:text-emerald-950"
-              >
-                <X className="h-4 w-4" />
-              </button>
-            </div>
-            <div className="mt-4 grid grid-cols-1 gap-3 md:grid-cols-2">
-              <div className="flex items-center gap-2">
-                <input
-                  readOnly
-                  aria-label="Client Share Link"
-                  value={`${window.location.origin}/g/${slug}`}
-                  className="uc-input flex-1 bg-white text-xs"
-                />
                 <button
                   type="button"
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(`${window.location.origin}/g/${slug}`);
-                    setCopiedShare(true);
-                    setTimeout(() => setCopiedShare(false), 2000);
-                  }}
-                  className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+                  aria-label="Dismiss new gallery banner"
+                  onClick={() => setJustCreated(false)}
+                  className="uc-liquid-glass-btn flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-[#f4f1ea]/70"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
+              </div>
+              <div className="relative z-10 mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => void handleCopyShare()}
+                  className="uc-liquid-glass-active inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full px-3 text-xs font-semibold transition hover:brightness-105"
                 >
                   {copiedShare ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-                  <span>{copiedShare ? 'Copied' : 'Copy Share'}</span>
+                  <span>{copiedShare ? 'Copied Share' : 'Copy Share Link'}</span>
                 </button>
-              </div>
-              {sessionManageToken && (
-                <div className="flex items-center gap-2">
-                  <input
-                    readOnly
-                    aria-label="Secret Manage Link"
-                    value={`${window.location.origin}/g/${slug}/manage#${sessionManageToken}`}
-                    className="uc-input flex-1 bg-white text-xs"
-                  />
+                {sessionManageToken && (
                   <button
                     type="button"
-                    onClick={async () => {
-                      await navigator.clipboard.writeText(
-                        `${window.location.origin}/g/${slug}/manage#${sessionManageToken}`
-                      );
-                      setCopiedManage(true);
-                      setTimeout(() => setCopiedManage(false), 2000);
-                    }}
-                    className="inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 text-xs font-semibold text-emerald-900 hover:bg-emerald-100"
+                    onClick={() => void handleCopyManage()}
+                    className="uc-liquid-glass-btn inline-flex min-h-[40px] flex-1 items-center justify-center gap-1.5 rounded-full border border-white/18 bg-white/[0.07] px-3 text-xs font-semibold text-[#f4f1ea]"
                   >
-                    {copiedManage ? <Check className="h-3.5 w-3.5" /> : <KeyRound className="h-3.5 w-3.5" />}
-                    <span>{copiedManage ? 'Copied' : 'Copy Manage'}</span>
-                  </button>
-                </div>
-              )}
-            </div>
-          </div>
-        )}
-
-        {toast && (
-          <div
-            role="status"
-            className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-900"
-          >
-            {toast}
-          </div>
-        )}
-        {error && <SupportErrorAlert message={error} context={`Manage /g/${slug}`} />}
-
-        {/* Customize + Live Preview Workspace */}
-        <div className="grid grid-cols-1 items-start gap-6 xl:grid-cols-12">
-          {/* Settings Form */}
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-2xs sm:p-6 xl:col-span-5">
-            <div className="flex items-center justify-between gap-2">
-              <div>
-                <h2 className="text-base font-semibold text-slate-900">Customize Gallery</h2>
-                <p className="text-xs text-slate-500">
-                  Changes preview live on the right before saving.
-                </p>
-              </div>
-              {hasUnsavedChanges && (
-                <span className="shrink-0 rounded-full bg-amber-100 px-2.5 py-0.5 text-xs font-medium text-amber-800">
-                  Unsaved changes
-                </span>
-              )}
-            </div>
-
-            {/* Clean 3-Tab Switcher with Arrow-Key Navigation */}
-            <div
-              role="tablist"
-              aria-label="Gallery customization sections"
-              onKeyDown={(e) => {
-                const order = ['details', 'design', 'access'] as const;
-                const idx = order.indexOf(activeTab);
-                if (e.key === 'ArrowRight') {
-                  e.preventDefault();
-                  setActiveTab(order[(idx + 1) % order.length]);
-                } else if (e.key === 'ArrowLeft') {
-                  e.preventDefault();
-                  setActiveTab(order[(idx - 1 + order.length) % order.length]);
-                } else if (e.key === 'Home') {
-                  e.preventDefault();
-                  setActiveTab(order[0]);
-                } else if (e.key === 'End') {
-                  e.preventDefault();
-                  setActiveTab(order[order.length - 1]);
-                }
-              }}
-              className="mt-4 grid grid-cols-3 gap-1 rounded-xl border border-stone-200 bg-stone-100 p-1"
-            >
-              {(
-                [
-                  ['details', 'Details', FileText],
-                  ['design', 'Design', Palette],
-                  ['access', 'Access', Lock]
-                ] as const
-              ).map(([tabId, label, Icon]) => {
-                const selected = activeTab === tabId;
-                return (
-                  <button
-                    key={tabId}
-                    id={`manage-tab-${tabId}`}
-                    type="button"
-                    role="tab"
-                    tabIndex={selected ? 0 : -1}
-                    aria-selected={selected}
-                    aria-controls={`manage-panel-${tabId}`}
-                    onClick={() => setActiveTab(tabId)}
-                    className={`inline-flex min-h-[38px] items-center justify-center gap-1.5 rounded-lg px-2 text-xs font-semibold transition ${
-                      selected
-                        ? 'bg-white text-slate-900 shadow-2xs'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    <Icon className="h-3.5 w-3.5" />
-                    <span>{label}</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <form onSubmit={handleSave} className="mt-5 space-y-5">
-              {activeTab === 'details' && (
-                <div className="space-y-4">
-                  <div>
-                    <label htmlFor="m-title" className="block text-xs font-medium text-slate-700">
-                      Gallery Title
-                    </label>
-                    <input
-                      id="m-title"
-                      type="text"
-                      required
-                      value={title}
-                      onChange={(e) => setTitle(e.target.value)}
-                      className="uc-input mt-1"
-                    />
-                  </div>
-
-                  <div>
-                    <label htmlFor="m-desc" className="block text-xs font-medium text-slate-700">
-                      Welcome Note / Description
-                    </label>
-                    <textarea
-                      id="m-desc"
-                      rows={2}
-                      value={description}
-                      onChange={(e) => setDescription(e.target.value)}
-                      placeholder="Add a welcome note for your clients..."
-                      className="uc-input mt-1 min-h-[68px] py-2"
-                    />
-                  </div>
-
-                  <CustomSelect
-                    id="m-cover"
-                    label="Cover Image"
-                    value={coverFileId}
-                    options={coverSelectOptions}
-                    onChange={setCoverFileId}
-                    placeholder="Select cover photo"
-                  />
-
-                  <div className="space-y-4 border-t border-stone-200/80 pt-4">
-                    <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                      Studio Branding
-                    </p>
-                    <div>
-                      <label htmlFor="m-brand" className="block text-xs font-medium text-slate-700">
-                        Brand / Studio Name
-                      </label>
-                      <input
-                        id="m-brand"
-                        type="text"
-                        value={brandName}
-                        onChange={(e) => setBrandName(e.target.value)}
-                        placeholder="e.g. Studio Lumiere"
-                        className="uc-input mt-1"
-                      />
-                    </div>
-
-                    <div>
-                      <label htmlFor="m-url" className="block text-xs font-medium text-slate-700">
-                        Website URL
-                      </label>
-                      <input
-                        id="m-url"
-                        type="url"
-                        value={brandUrl}
-                        onChange={(e) => setBrandUrl(e.target.value)}
-                        placeholder="https://yourportfolio.com"
-                        className="uc-input mt-1"
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2.5 border-t border-stone-200/80 pt-4">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                        Linked Drive Folders ({driveSources.length}/3)
-                      </p>
-                      {driveSources.length < 3 && (
-                        <button
-                          type="button"
-                          onClick={() => setDriveSources((prev) => [...prev, ''])}
-                          className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 hover:text-slate-950"
-                        >
-                          <Plus className="h-3.5 w-3.5" />
-                          <span>Add Link</span>
-                        </button>
-                      )}
-                    </div>
-                    {driveSources.map((src, idx) => (
-                      <div key={idx} className="flex items-center gap-2">
-                        <input
-                          type="text"
-                          required={idx === 0}
-                          aria-label={`Google Drive folder link ${idx + 1}`}
-                          value={src}
-                          onChange={(e) => {
-                            const next = [...driveSources];
-                            next[idx] = e.target.value;
-                            setDriveSources(next);
-                          }}
-                          placeholder="https://drive.google.com/drive/folders/..."
-                          className="uc-input flex-1 text-xs"
-                        />
-                        {driveSources.length > 1 && (
-                          <button
-                            type="button"
-                            aria-label={`Remove Drive link ${idx + 1}`}
-                            onClick={() =>
-                              setDriveSources((prev) => prev.filter((_, i) => i !== idx))
-                            }
-                            className="flex min-h-[40px] min-w-[40px] items-center justify-center rounded-xl border border-stone-300 text-slate-600 hover:bg-stone-100"
-                          >
-                            <X className="h-4 w-4" />
-                          </button>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
-
-              {activeTab === 'design' && (
-                <div className="space-y-4">
-                  {/* Organized Design Sub-Navigation */}
-                  <div
-                    role="group"
-                    aria-label="Design categories"
-                    className="grid grid-cols-3 gap-1 rounded-lg border border-stone-200 bg-stone-50 p-1"
-                  >
-                    {(
-                      [
-                        ['layout', 'Layout & Hero'],
-                        ['colors', 'Colors'],
-                        ['framing', 'Frames & Type']
-                      ] as const
-                    ).map(([secId, label]) => {
-                      const active = designSection === secId;
-                      return (
-                        <button
-                          key={secId}
-                          type="button"
-                          aria-pressed={active}
-                          onClick={() => setDesignSection(secId)}
-                          className={`min-h-[34px] rounded-md px-2 text-xs font-semibold transition ${
-                            active
-                              ? 'bg-slate-900 text-white shadow-2xs'
-                              : 'text-slate-600 hover:text-slate-900'
-                          }`}
-                        >
-                          {label}
-                        </button>
-                      );
-                    })}
-                  </div>
-
-                  {designSection === 'layout' && (
-                    <CustomSelect
-                      id="m-layout"
-                      label="Photo Layout"
-                      value={layout}
-                      options={LAYOUT_SELECT_OPTIONS}
-                      onChange={setLayout}
-                    />
-                  )}
-
-                  <GalleryStyleControls
-                    section={designSection === 'layout' ? 'hero' : designSection}
-                    values={{
-                      theme,
-                      fontPreset,
-                      accentColor,
-                      backgroundColor,
-                      surfaceColor,
-                      textColor,
-                      heroStyle,
-                      cardStyle,
-                      captionMode,
-                      gridGap,
-                      cardRadius
-                    }}
-                    onApplyPalette={(palette: GalleryPalettePreset) => {
-                      setTheme(palette.theme);
-                      setBackgroundColor(palette.backgroundColor);
-                      setSurfaceColor(palette.surfaceColor);
-                      setTextColor(palette.textColor);
-                      setAccentColor(palette.accentColor);
-                    }}
-                    onChange={(key: keyof GalleryStyleValues, val) => {
-                      if (key === 'theme') setTheme(val as GalleryTheme);
-                      else if (key === 'fontPreset') setFontPreset(val as GalleryFontPreset);
-                      else if (key === 'accentColor') setAccentColor(val as string);
-                      else if (key === 'backgroundColor') setBackgroundColor(val as string);
-                      else if (key === 'surfaceColor') setSurfaceColor(val as string);
-                      else if (key === 'textColor') setTextColor(val as string);
-                      else if (key === 'heroStyle') setHeroStyle(val as GalleryHeroStyle);
-                      else if (key === 'cardStyle') setCardStyle(val as GalleryCardStyle);
-                      else if (key === 'captionMode') setCaptionMode(val as GalleryCaptionMode);
-                      else if (key === 'gridGap') setGridGap(val as GalleryGridGap);
-                      else if (key === 'cardRadius') setCardRadius(val as GalleryCardRadius);
-                    }}
-                    previewTitle={title}
-                    previewBrand={brandName}
-                    showMiniPreview={false}
-                    compact
-                  />
-                </div>
-              )}
-
-              {activeTab === 'access' && (
-                <div className="space-y-4">
-                  <div className="space-y-2.5">
-                    <p className="text-[11px] font-semibold tracking-wider text-slate-500 uppercase">
-                      Client Permissions
-                    </p>
-                    <ToggleField
-                      label="Allow downloads"
-                      description="Enable single downloads & batch ZIP export"
-                      checked={allowDownload}
-                      onChange={setAllowDownload}
-                    />
-                    <ToggleField
-                      label="Allow client favorites"
-                      description="Let visitors heart photos for Lightroom selection"
-                      checked={allowLikes}
-                      onChange={setAllowLikes}
-                    />
-                    <ToggleField
-                      label="Auto-sync Drive changes"
-                      description="Refresh newly added or removed Drive files in the background every 6 hours"
-                      checked={autoSync}
-                      onChange={setAutoSync}
-                    />
-                  </div>
-
-                  <div className="space-y-3 border-t border-stone-200/80 pt-4">
-                    <label htmlFor="m-pass" className="block text-xs font-medium text-slate-700">
-                      {data.gallery.hasPassword
-                        ? 'Replace Password (currently protected)'
-                        : 'Set Password (currently public)'}
-                    </label>
-                    <input
-                      id="m-pass"
-                      type="password"
-                      minLength={6}
-                      maxLength={128}
-                      value={newPassword}
-                      disabled={clearPassword}
-                      onChange={(e) => setNewPassword(e.target.value)}
-                      placeholder="6–128 chars (leave blank to keep)"
-                      className="uc-input"
-                    />
-                    {data.gallery.hasPassword && (
-                      <ToggleField
-                        label="Remove password protection"
-                        description="Anyone with the share link can open without a password"
-                        checked={clearPassword}
-                        onChange={setClearPassword}
-                      />
-                    )}
-                  </div>
-
-                  <div className="border-t border-stone-200/80 pt-4">
-                    <CustomSelect
-                      id="m-expiry"
-                      label="Auto-Expire Link"
-                      value={expiryAction}
-                      options={manageExpiryOptions}
-                      onChange={setExpiryAction}
-                    />
-                  </div>
-
-                  <div className="rounded-xl border border-stone-200 bg-stone-50/70 p-4">
-                    <p className="text-xs font-semibold text-slate-900">Secret Manage Link</p>
-                    <p className="mt-0.5 text-xs text-slate-600">
-                      Generate a new Secret Manage Link if you shared or lost the previous one.
-                      Older links and sessions will stop working immediately.
-                    </p>
-                    <button
-                      type="button"
-                      disabled={rotatingToken}
-                      onClick={handleRotateManageLink}
-                      className="mt-3 inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-3.5 text-xs font-semibold text-slate-800 transition hover:bg-stone-100 disabled:opacity-50"
-                    >
+                    {copiedManage ? (
+                      <Check className="h-3.5 w-3.5 text-emerald-400" />
+                    ) : (
                       <KeyRound className="h-3.5 w-3.5" />
-                      <span>{rotatingToken ? 'Rotating...' : 'Rotate Manage Link'}</span>
-                    </button>
-                  </div>
-
-                  <div className="rounded-xl border border-red-200/80 bg-red-50/40 p-4">
-                    <p className="text-xs font-semibold text-red-900">Danger Zone</p>
-                    <p className="mt-0.5 text-xs text-red-800/80">
-                      Removes this gallery link & likes. Your Google Drive files stay untouched.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setConfirmDeleteOpen(true)}
-                      className="mt-3 inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border border-red-200 bg-white px-3.5 text-xs font-semibold text-red-600 transition hover:bg-red-50"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                      <span>Delete Gallery</span>
-                    </button>
-                  </div>
-                </div>
-              )}
-
-              <div
-                className={`flex flex-wrap items-center justify-end gap-2 pt-4 ${
-                  hasUnsavedChanges
-                    ? 'sticky bottom-3 z-20 rounded-xl border border-amber-200 bg-white/95 p-3 shadow-lg backdrop-blur-md'
-                    : 'border-t border-stone-200'
-                }`}
-              >
-                {hasUnsavedChanges && (
-                  <button
-                    type="button"
-                    onClick={resetDraft}
-                    className="inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-stone-300 bg-white px-4 text-xs font-semibold text-slate-700 hover:bg-stone-100"
-                  >
-                    <RotateCcw className="h-3.5 w-3.5" />
-                    <span>Reset</span>
+                    )}
+                    <span>{copiedManage ? 'Copied Manage' : 'Copy Manage Link'}</span>
                   </button>
                 )}
-
-                <button
-                  type="submit"
-                  disabled={saving}
-                  className="inline-flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 px-5 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50 sm:flex-initial"
-                >
-                  <Save className="h-4 w-4" />
-                  <span>{saving ? 'Saving...' : 'Save Changes'}</span>
-                </button>
               </div>
-            </form>
-          </section>
-
-        {/* Live Gallery Preview */}
-        {previewGallery && (
-          <section
-            aria-label="Live gallery preview"
-            className={
-              previewFullscreen
-                ? 'fixed inset-0 z-50 flex flex-col bg-stone-100'
-                : 'overflow-hidden rounded-2xl border border-stone-200 bg-white shadow-2xs xl:sticky xl:top-6 xl:col-span-7'
-            }
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-stone-200 bg-stone-100/95 px-4 py-2.5 backdrop-blur-md">
-              <div className="flex items-center gap-2">
-                <Eye className="h-4 w-4 text-slate-700" />
-                <span className="text-xs font-semibold text-slate-800">
-                  {previewFullscreen ? 'Full-Screen Live Preview' : 'Live Preview'}
-                </span>
-                <span className="hidden text-xs text-slate-500 sm:inline">
-                  · /g/{slug}
-                </span>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {/* Preview Layout Switcher (syncs with form Layout) */}
-                <div
-                  role="group"
-                  aria-label="Preview layout mode"
-                  className="flex items-center rounded-lg border border-stone-200 bg-white p-0.5"
-                >
-                  {(
-                    [
-                      ['masonry', LayoutGrid, 'Masonry'],
-                      ['justified', Rows3, 'Justified'],
-                      ['grid', Square, 'Grid'],
-                      ['large', Maximize, 'Large'],
-                      ['editorial', Columns2, 'Editorial']
-                    ] as const
-                  ).map(([mode, Icon, label]) => (
-                    <button
-                      key={mode}
-                      type="button"
-                      aria-label={`Preview ${label} layout`}
-                      aria-pressed={layout === mode}
-                      title={`${label} layout`}
-                      onClick={() => setLayout(mode)}
-                      className={`inline-flex min-h-[30px] min-w-[30px] items-center justify-center rounded-md px-1.5 text-xs font-medium transition ${
-                        layout === mode
-                          ? 'bg-slate-900 text-white'
-                          : 'text-slate-600 hover:text-slate-900'
-                      }`}
-                    >
-                      <Icon className="h-3.5 w-3.5" />
-                    </button>
-                  ))}
-                </div>
-
-                {/* Desktop / Mobile Preview Viewport Toggle */}
-                <div
-                  role="group"
-                  aria-label="Preview device size"
-                  className="flex items-center rounded-lg border border-stone-200 bg-white p-0.5"
-                >
-                  <button
-                    type="button"
-                    aria-label="Desktop preview"
-                    aria-pressed={previewViewport === 'desktop'}
-                    onClick={() => setPreviewViewport('desktop')}
-                    className={`flex min-h-[30px] min-w-[30px] items-center justify-center rounded-md transition ${
-                      previewViewport === 'desktop'
-                        ? 'bg-slate-900 text-white'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    <Monitor className="h-3.5 w-3.5" />
-                  </button>
-                  <button
-                    type="button"
-                    aria-label="Mobile preview"
-                    aria-pressed={previewViewport === 'mobile'}
-                    onClick={() => setPreviewViewport('mobile')}
-                    className={`flex min-h-[30px] min-w-[30px] items-center justify-center rounded-md transition ${
-                      previewViewport === 'mobile'
-                        ? 'bg-slate-900 text-white'
-                        : 'text-slate-600 hover:text-slate-900'
-                    }`}
-                  >
-                    <Smartphone className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-
-                {previewFullscreen && hasUnsavedChanges && (
-                  <button
-                    type="button"
-                    disabled={saving}
-                    onClick={() => void handleSave()}
-                    className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg bg-slate-900 px-3 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
-                  >
-                    <Save className="h-3.5 w-3.5" />
-                    <span>{saving ? 'Saving...' : 'Save'}</span>
-                  </button>
-                )}
-
-                <button
-                  type="button"
-                  aria-label={previewFullscreen ? 'Exit full screen preview' : 'Expand preview full screen'}
-                  title={previewFullscreen ? 'Exit full screen (Esc)' : 'Full screen preview'}
-                  onClick={() => setPreviewFullscreen((v) => !v)}
-                  className="inline-flex min-h-[32px] items-center gap-1.5 rounded-lg border border-stone-200 bg-white px-2.5 text-xs font-medium text-slate-700 hover:bg-stone-100"
-                >
-                  {previewFullscreen ? (
-                    <>
-                      <Minimize2 className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Exit Full Screen</span>
-                    </>
-                  ) : (
-                    <>
-                      <Maximize2 className="h-3.5 w-3.5" />
-                      <span className="hidden sm:inline">Full Screen</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
-
-            <div
-              className={`overflow-y-auto bg-stone-200/60 ${
-                previewFullscreen ? 'flex-1' : 'max-h-[78vh]'
-              }`}
-            >
-              <div
-                className={
-                  previewViewport === 'mobile'
-                    ? 'mx-auto my-4 max-w-[390px] overflow-hidden rounded-2xl border border-stone-300 shadow-lg'
-                    : 'w-full'
-                }
-              >
-                <GallerySurface
-                  slug={slug}
-                  appName="UnwrittenChapters"
-                  gallery={previewGallery}
-                  items={data.items}
-                  folders={data.folders}
-                  likeCounts={data.likeCounts}
-                  visitorLikes={previewLikedSet}
-                  layout={layout}
-                  onLayoutChange={setLayout}
-                  mediaFilter={previewFilter}
-                  onMediaFilterChange={setPreviewFilter}
-                  selectedFolderPath={previewFolderPath}
-                  onSelectedFolderPathChange={setPreviewFolderPath}
-                  filteredItems={previewFilteredItems}
-                  previewMode
-                  previewViewport={previewViewport}
-                />
-              </div>
-              {data.items.length > previewFilteredItems.length && (
-                <p className="border-t border-stone-200 bg-white px-4 py-2 text-center text-xs text-slate-500">
-                  Previewing first {previewFilteredItems.length} of {data.items.length} items. Click{' '}
-                  <strong>Save Changes</strong> then <strong>View Gallery</strong> to see the full
-                  gallery.
-                </p>
-              )}
-            </div>
-          </section>
-        )}
-        </div>
-
-        {/* Client Favorites Export */}
-        <section className="rounded-2xl border border-stone-200 bg-white p-6 shadow-2xs">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <h2 className="flex items-center gap-2 text-base font-semibold">
-                <Heart className="h-4 w-4 text-rose-500" />
-                Client Favorites ({likedItems.length})
-              </h2>
-              <p className="text-xs text-slate-500">
-                Export filenames selected by your clients for Lightroom or Capture One filtering.
-              </p>
-            </div>
-            {likedItems.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                <button
-                  type="button"
-                  onClick={async () => {
-                    await navigator.clipboard.writeText(
-                      likedItems.map((item) => item.name).join(', ')
-                    );
-                    setCopiedLightroom(true);
-                    setTimeout(() => setCopiedLightroom(false), 2000);
-                  }}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-stone-300 px-3 text-xs font-medium hover:bg-stone-100"
-                >
-                  {copiedLightroom ? (
-                    <Check className="h-3.5 w-3.5 text-emerald-600" />
-                  ) : (
-                    <Copy className="h-3.5 w-3.5" />
-                  )}
-                  <span>{copiedLightroom ? 'Copied Filenames' : 'Copy for Lightroom'}</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => exportFavorites('txt')}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-stone-300 px-3 text-xs font-medium hover:bg-stone-100"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>Export .txt</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => exportFavorites('csv')}
-                  className="inline-flex min-h-[36px] items-center gap-1.5 rounded-lg border border-stone-300 px-3 text-xs font-medium hover:bg-stone-100"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>Export .csv</span>
-                </button>
-              </div>
-            )}
-          </div>
-
-          {likedItems.length === 0 ? (
-            <p className="mt-4 text-sm text-slate-500">
-              No favorites yet. Once clients click the heart icon on photos, their picks will appear
-              here.
-            </p>
-          ) : (
-            <div className="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4 md:grid-cols-5">
-              {likedItems.map((item) => (
-                <button
-                  key={item.id}
-                  type="button"
-                  onClick={() => onNavigate(`/g/${slug}/view/${item.id}`)}
-                  className="group relative overflow-hidden rounded-xl border border-stone-200 bg-stone-100 text-left transition hover:border-slate-400"
-                >
-                  <div className="relative overflow-hidden">
-                    <img
-                      src={mediaThumbUrl(slug, item.id, 400)}
-                      alt={item.name}
-                      className="aspect-square w-full object-cover transition duration-300 group-hover:scale-105"
-                    />
-                    <span className="absolute top-2 right-2 inline-flex items-center gap-1 rounded-full bg-rose-600/95 px-2 py-0.5 text-[11px] font-semibold text-white shadow-sm">
-                      <Heart className="h-3 w-3 fill-current" />
-                      <span>{data.likeCounts[item.id]}</span>
-                    </span>
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent px-2.5 pt-6 pb-2 text-white opacity-0 transition-opacity duration-200 group-hover:opacity-100">
-                      <p className="truncate text-[11px] font-medium">{item.name}</p>
-                      {item.folderPath && (
-                        <p className="truncate text-[10px] text-white/75">{item.folderPath}</p>
-                      )}
-                    </div>
-                  </div>
-                </button>
-              ))}
             </div>
           )}
-        </section>
-      </main>
+
+          {toast && (
+            <div
+              role="status"
+              className="uc-liquid-glass-pill uc-glass-panel-in mx-auto inline-flex items-center gap-2 rounded-full border border-emerald-400/35 px-4 py-2 text-xs font-semibold text-emerald-200"
+            >
+              <span className="relative z-10 inline-flex items-center gap-2">
+                <Check className="h-3.5 w-3.5 text-emerald-400" />
+                <span>{toast}</span>
+              </span>
+            </div>
+          )}
+
+          {error && (
+            <div className="relative rounded-2xl shadow-2xl">
+              <SupportErrorAlert message={error} context={`Manage /g/${slug}`} />
+              <button
+                type="button"
+                aria-label="Dismiss error"
+                onClick={() => setError('')}
+                className="absolute top-2.5 right-2.5 flex h-7 w-7 items-center justify-center rounded-full bg-black/5 text-current hover:bg-black/10"
+              >
+                <X className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
+      {/* Exact Live Gallery Canvas */}
+      {isMobileFrame ? (
+        <div className="mx-auto flex max-w-[406px] flex-col items-center gap-3">
+          <div className="inline-flex items-center gap-2 rounded-full border border-white/12 bg-white/[0.06] px-3 py-1 text-[11px] font-medium text-[#f4f1ea]/75">
+            <span>Mobile Frame · 390px</span>
+            <button
+              type="button"
+              onClick={() => setPreviewViewport('desktop')}
+              className="underline underline-offset-2 hover:text-[#f4f1ea]"
+            >
+              Exit
+            </button>
+          </div>
+          <div className="w-full max-w-[390px] overflow-hidden rounded-[2rem] border border-white/15 bg-white shadow-[0_32px_90px_rgba(0,0,0,0.65)]">
+            {galleryCanvas}
+          </div>
+        </div>
+      ) : (
+        galleryCanvas
+      )}
+
+      {/* Floating Glass Inspector Drawer */}
+      {!dockCollapsed && activePanel && activePanelMeta && ActivePanelIcon && (
+        <ManageGlassDrawer
+          title={
+            activePanel === 'favorites'
+              ? `Client Favorites (${likedItems.length})`
+              : activePanelMeta.title
+          }
+          subtitle={activePanelMeta.subtitle}
+          icon={<ActivePanelIcon className="h-4 w-4" />}
+          hasUnsavedChanges={hasUnsavedChanges}
+          saving={saving}
+          showFormFooter={activePanelMeta.showFormFooter}
+          onClose={() => setActivePanel(null)}
+          onSave={triggerSave}
+          onReset={resetDraft}
+        >
+          {activePanel === 'design' || activePanel === 'details' || activePanel === 'access' ? (
+            <form ref={formRef} onSubmit={(e) => void handleSave(e)}>
+              {activePanel === 'design' && (
+                <DesignPanel
+                  designSection={designSection}
+                  onChangeDesignSection={setDesignSection}
+                  layout={layout}
+                  onChangeLayout={setLayout}
+                  styleValues={styleValues}
+                  onApplyPalette={handleApplyPalette}
+                  onChangeStyle={handleStyleChange}
+                  title={title}
+                  brandName={brandName}
+                />
+              )}
+
+              {activePanel === 'details' && (
+                <DetailsPanel
+                  title={title}
+                  onChangeTitle={setTitle}
+                  description={description}
+                  onChangeDescription={setDescription}
+                  coverFileId={coverFileId}
+                  coverSelectOptions={coverSelectOptions}
+                  onChangeCoverFileId={setCoverFileId}
+                  brandName={brandName}
+                  onChangeBrandName={setBrandName}
+                  brandUrl={brandUrl}
+                  onChangeBrandUrl={setBrandUrl}
+                  driveSources={driveSources}
+                  onChangeDriveSources={setDriveSources}
+                />
+              )}
+
+              {activePanel === 'access' && (
+                <AccessPanel
+                  hasPassword={data.gallery.hasPassword}
+                  allowDownload={allowDownload}
+                  onChangeAllowDownload={setAllowDownload}
+                  allowLikes={allowLikes}
+                  onChangeAllowLikes={setAllowLikes}
+                  autoSync={autoSync}
+                  onChangeAutoSync={setAutoSync}
+                  newPassword={newPassword}
+                  onChangeNewPassword={setNewPassword}
+                  clearPassword={clearPassword}
+                  onChangeClearPassword={setClearPassword}
+                  expiryAction={expiryAction}
+                  manageExpiryOptions={manageExpiryOptions}
+                  onChangeExpiryAction={setExpiryAction}
+                  rotatingToken={rotatingToken}
+                  onRotateManageLink={() => void handleRotateManageLink()}
+                  onOpenDeleteConfirm={() => setConfirmDeleteOpen(true)}
+                />
+              )}
+            </form>
+          ) : activePanel === 'favorites' ? (
+            <FavoritesPanel
+              slug={slug}
+              likedItems={likedItems}
+              likeCounts={data.likeCounts}
+              copiedLightroom={copiedLightroom}
+              onCopyLightroom={() => void handleCopyLightroom()}
+              onExportFavorites={exportFavorites}
+              onInspectItem={handleOpenItem}
+            />
+          ) : (
+            <SharePanel
+              slug={slug}
+              gallery={data.gallery}
+              sessionManageToken={sessionManageToken}
+              copiedShare={copiedShare}
+              copiedManage={copiedManage}
+              syncing={syncing}
+              onCopyShare={() => void handleCopyShare()}
+              onCopyManage={() => void handleCopyManage()}
+              onOpenQr={() => setQrOpen(true)}
+              onSync={() => void handleSync()}
+              onOpenLiveGallery={() => onNavigate(`/g/${slug}`)}
+            />
+          )}
+        </ManageGlassDrawer>
+      )}
+
+      {/* Floating Glass Studio Dock */}
+      <ManageGlassDock
+        activePanel={activePanel}
+        onTogglePanel={(panel) =>
+          setActivePanel((prev) => (prev === panel ? null : panel))
+        }
+        likedCount={likedItems.length}
+        hasUnsavedChanges={hasUnsavedChanges}
+        saving={saving}
+        syncing={syncing}
+        previewViewport={previewViewport}
+        onToggleViewport={() =>
+          setPreviewViewport((prev) => (prev === 'desktop' ? 'mobile' : 'desktop'))
+        }
+        collapsed={dockCollapsed}
+        onToggleCollapsed={() => setDockCollapsed((prev) => !prev)}
+        onSync={() => void handleSync()}
+        onSave={triggerSave}
+        onReset={resetDraft}
+        onNavigateHome={() => onNavigate('/')}
+        onOpenLiveGallery={() => onNavigate(`/g/${slug}`)}
+      />
+
+      {/* Full-Resolution Photo Lightbox */}
+      <PhotoLightboxModal
+        slug={slug}
+        photos={lightboxPhotos}
+        activePhotoId={lightboxPhotoId}
+        allowLikes={false}
+        allowDownload={data.gallery.allowDownload}
+        likeCounts={data.likeCounts}
+        visitorLikes={previewLikedSet}
+        onSelectPhoto={setLightboxPhotoId}
+        onToggleLike={() => undefined}
+        onClose={() => setLightboxPhotoId(null)}
+      />
 
       <ConfirmDeleteModal
         open={confirmDeleteOpen}
