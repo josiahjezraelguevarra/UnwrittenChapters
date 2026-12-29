@@ -28,5 +28,28 @@
     "PUBLIC_FEEDBACK_FORM_URL": "",
     "PUBLIC_REPORT_FORM_URL": "",
     "PUBLIC_TURNSTILE_SITE_KEY": ""
+  },
+  "previews": {
+    "d1_databases": [
+      {
+        "binding": "DB",
+        "database_name": "unwritten_chapters_db",
+        "database_id": "83254fe7-c365-4252-a7af-a9cb0e0afa09",
+        "migrations_dir": "migrations"
+      }
+    ],
+    "kv_namespaces": [
+      {
+        "binding": "CACHE",
+        "id": "820ab261f3184e93966f95beb3f57c74"
+      }
+    ],
+    "vars": {
+      "PUBLIC_APP_NAME": "UnwrittenChapters",
+      "PUBLIC_DONATE_URL": "",
+      "PUBLIC_FEEDBACK_FORM_URL": "",
+      "PUBLIC_REPORT_FORM_URL": "",
+      "PUBLIC_TURNSTILE_SITE_KEY": ""
+    }
   }
 }
