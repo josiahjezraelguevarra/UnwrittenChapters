@@ -415,7 +415,7 @@ export function MediaViewPage({ slug, fileId, config, onNavigate }: MediaViewPag
               type="button"
               aria-label={`Previous ${isVideo ? 'video' : 'photo'}`}
               onClick={() => navigateToSibling(prevItem.id)}
-              className="absolute top-1/2 left-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md transition hover:bg-black/80"
+              className="absolute top-1/2 left-3 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md transition hover:bg-black/80 sm:flex"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -461,12 +461,46 @@ export function MediaViewPage({ slug, fileId, config, onNavigate }: MediaViewPag
               type="button"
               aria-label={`Next ${isVideo ? 'video' : 'photo'}`}
               onClick={() => navigateToSibling(nextItem.id)}
-              className="absolute top-1/2 right-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md transition hover:bg-black/80"
+              className="absolute top-1/2 right-3 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md transition hover:bg-black/80 sm:flex"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
           )}
         </div>
+
+        {/* Mobile Below-Image Prev/Next Navigation */}
+        {siblingItems.length > 1 && (
+          <div className="flex items-center justify-center gap-4 sm:hidden">
+            <button
+              type="button"
+              disabled={!prevItem}
+              aria-label={`Previous ${isVideo ? 'video' : 'photo'}`}
+              onClick={() => prevItem && navigateToSibling(prevItem.id)}
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full border transition hover:opacity-85 disabled:opacity-40"
+              style={{
+                borderColor: tokens.border,
+                backgroundColor: tokens.surface,
+                color: tokens.fg
+              }}
+            >
+              <ChevronLeft className="h-5 w-5 stroke-[2.25]" />
+            </button>
+            <button
+              type="button"
+              disabled={!nextItem}
+              aria-label={`Next ${isVideo ? 'video' : 'photo'}`}
+              onClick={() => nextItem && navigateToSibling(nextItem.id)}
+              className="inline-flex h-12 w-12 items-center justify-center rounded-full border transition hover:opacity-85 disabled:opacity-40"
+              style={{
+                borderColor: tokens.border,
+                backgroundColor: tokens.surface,
+                color: tokens.fg
+              }}
+            >
+              <ChevronRight className="h-5 w-5 stroke-[2.25]" />
+            </button>
+          </div>
+        )}
 
         {/* Item Metadata Strip */}
         <div

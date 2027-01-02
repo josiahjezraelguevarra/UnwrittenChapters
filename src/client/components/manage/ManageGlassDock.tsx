@@ -112,10 +112,10 @@ export function ManageGlassDock({
           type="button"
           onClick={onToggleCollapsed}
           aria-label="Show gallery studio bar"
-          className="uc-liquid-glass-pill uc-liquid-glass-btn inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-xs font-semibold text-[#f4f1ea]"
+          className="uc-liquid-glass-pill uc-liquid-glass-btn inline-flex min-h-[44px] items-center gap-2 rounded-full px-4 text-xs font-semibold text-white"
         >
           <span className="relative z-10 inline-flex items-center gap-2">
-            <SlidersHorizontal className="h-3.5 w-3.5" />
+            <SlidersHorizontal className="h-4 w-4 stroke-[2.2] drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
             <span>Customize</span>
           </span>
         </button>
@@ -158,7 +158,7 @@ export function ManageGlassDock({
         <div className="flex items-center gap-2">
           <nav
             aria-label="Gallery studio controls"
-            className="uc-liquid-glass-dock grid flex-1 grid-cols-5 gap-0.5 rounded-[1.85rem] p-1 text-[#f4f1ea]"
+            className="uc-liquid-glass-dock grid flex-1 grid-cols-5 gap-0.5 rounded-[1.85rem] p-1 text-white"
           >
             {PANEL_ITEMS.map(({ id, label, mobileLabel, Icon }) => {
               const active = activePanel === id;
@@ -171,15 +171,19 @@ export function ManageGlassDock({
                   aria-controls="manage-glass-drawer"
                   aria-label={showFavCount ? `${label} (${likedCount})` : label}
                   onClick={() => handleTogglePanel(id)}
-                  className={`relative z-10 flex min-h-[50px] flex-col items-center justify-center gap-0.5 rounded-[1.45rem] px-1 text-[10px] font-semibold tracking-tight transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4f1ea] ${
+                  className={`relative z-10 flex min-h-[50px] flex-col items-center justify-center gap-0.5 rounded-[1.45rem] px-1 text-[10px] font-semibold tracking-tight transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                     active
                       ? 'uc-liquid-glass-active'
-                      : 'uc-liquid-glass-btn text-[#f4f1ea]/80'
+                      : 'uc-liquid-glass-btn text-white/95 hover:text-white'
                   }`}
                 >
                   <span className="relative inline-flex">
                     <Icon
-                      className={`h-[18px] w-[18px] ${
+                      className={`h-[19px] w-[19px] ${
+                        active
+                          ? 'stroke-[2.25]'
+                          : 'stroke-[2.15] drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]'
+                      } ${
                         id === 'favorites' && likedCount > 0 && !active ? 'text-rose-400' : ''
                       }`}
                     />
@@ -268,17 +272,17 @@ export function ManageGlassDock({
               aria-haspopup="menu"
               aria-label={mobileMenuOpen ? 'Close gallery actions' : 'More gallery actions'}
               onClick={() => setMobileMenuOpen((v) => !v)}
-              className={`inline-flex h-[58px] w-[58px] items-center justify-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4f1ea] ${
+              className={`inline-flex h-[58px] w-[58px] items-center justify-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                 mobileMenuOpen
                   ? 'uc-liquid-glass-active'
-                  : 'uc-liquid-glass-pill uc-liquid-glass-btn text-[#f4f1ea]'
+                  : 'uc-liquid-glass-pill uc-liquid-glass-btn text-white'
               }`}
             >
               <span className="relative z-10 inline-flex items-center justify-center">
                 {mobileMenuOpen ? (
-                  <X className="h-5 w-5" />
+                  <X className="h-5 w-5 stroke-[2.25]" />
                 ) : (
-                  <MoreHorizontal className="h-5 w-5" />
+                  <MoreHorizontal className="h-5 w-5 stroke-[2.25] drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
                 )}
               </span>
             </button>
@@ -291,19 +295,19 @@ export function ManageGlassDock({
         aria-label="Gallery studio controls"
         className="uc-dock-in fixed bottom-5 left-1/2 z-40 hidden max-w-[calc(100vw-2rem)] -translate-x-1/2 sm:block"
       >
-        <div className="uc-liquid-glass-dock flex items-center gap-1 rounded-full p-1.5 text-[#f4f1ea]">
+        <div className="uc-liquid-glass-dock flex items-center gap-1 rounded-full p-1.5 text-white">
           {/* Back to Home */}
           <button
             type="button"
             onClick={onNavigateHome}
             aria-label="Back to home"
             title="Back to home"
-            className="uc-liquid-glass-btn relative z-10 inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full text-[#f4f1ea]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4f1ea]"
+            className="uc-liquid-glass-btn relative z-10 inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full text-white/95 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
           >
-            <ArrowLeft className="h-4 w-4" />
+            <ArrowLeft className="h-[18px] w-[18px] stroke-[2.2] drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
           </button>
 
-          <span aria-hidden="true" className="relative z-10 mx-0.5 h-5 w-px shrink-0 bg-white/18" />
+          <span aria-hidden="true" className="relative z-10 mx-0.5 h-5 w-px shrink-0 bg-white/25" />
 
           {/* Studio Inspector Triggers */}
           <div className="relative z-10 flex shrink-0 items-center gap-1">
@@ -319,14 +323,18 @@ export function ManageGlassDock({
                   aria-label={showFavCount ? `${label} (${likedCount})` : label}
                   title={label}
                   onClick={() => handleTogglePanel(id)}
-                  className={`inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4f1ea] ${
+                  className={`inline-flex min-h-[40px] shrink-0 items-center justify-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white ${
                     active
                       ? 'uc-liquid-glass-active'
-                      : 'uc-liquid-glass-btn text-[#f4f1ea]/82 hover:text-[#f4f1ea]'
+                      : 'uc-liquid-glass-btn text-white/95 hover:text-white'
                   }`}
                 >
                   <Icon
-                    className={`h-4 w-4 shrink-0 ${
+                    className={`h-[18px] w-[18px] shrink-0 ${
+                      active
+                        ? 'stroke-[2.25]'
+                        : 'stroke-[2.2] drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]'
+                    } ${
                       id === 'favorites' && likedCount > 0 && !active ? 'text-rose-400' : ''
                     }`}
                   />
@@ -345,7 +353,7 @@ export function ManageGlassDock({
             })}
           </div>
 
-          <span aria-hidden="true" className="relative z-10 mx-0.5 h-5 w-px shrink-0 bg-white/18" />
+          <span aria-hidden="true" className="relative z-10 mx-0.5 h-5 w-px shrink-0 bg-white/25" />
 
           {/* Quick Utilities */}
           <div className="relative z-10 flex shrink-0 items-center gap-0.5">
@@ -355,9 +363,13 @@ export function ManageGlassDock({
               onClick={onSync}
               aria-label={syncing ? 'Syncing Google Drive' : 'Sync Drive'}
               title={syncing ? 'Syncing Drive...' : 'Sync Drive'}
-              className="uc-liquid-glass-btn inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full text-[#f4f1ea]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4f1ea] disabled:opacity-50"
+              className="uc-liquid-glass-btn inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full text-white/95 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-50"
             >
-              <RefreshCw className={`h-4 w-4 ${syncing ? 'animate-spin' : ''}`} />
+              <RefreshCw
+                className={`h-[18px] w-[18px] stroke-[2.2] drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)] ${
+                  syncing ? 'animate-spin' : ''
+                }`}
+              />
             </button>
 
             <button
@@ -368,16 +380,16 @@ export function ManageGlassDock({
                 previewViewport === 'mobile' ? 'Switch to desktop view' : 'Preview mobile frame'
               }
               title={previewViewport === 'mobile' ? 'Desktop full width' : 'Preview mobile frame'}
-              className={`hidden min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4f1ea] md:inline-flex ${
+              className={`hidden min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white md:inline-flex ${
                 previewViewport === 'mobile'
-                  ? 'bg-white/22 text-[#f4f1ea] shadow-[inset_0_1px_0_rgba(255,255,255,0.3)]'
-                  : 'uc-liquid-glass-btn text-[#f4f1ea]/80'
+                  ? 'bg-white/25 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.35)]'
+                  : 'uc-liquid-glass-btn text-white/95 hover:text-white'
               }`}
             >
               {previewViewport === 'mobile' ? (
-                <Monitor className="h-4 w-4" />
+                <Monitor className="h-[18px] w-[18px] stroke-[2.2] drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
               ) : (
-                <Smartphone className="h-4 w-4" />
+                <Smartphone className="h-[18px] w-[18px] stroke-[2.2] drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
               )}
             </button>
 
@@ -386,9 +398,9 @@ export function ManageGlassDock({
               onClick={onOpenLiveGallery}
               aria-label="Open live gallery"
               title="View live client gallery"
-              className="uc-liquid-glass-btn inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full text-[#f4f1ea]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4f1ea]"
+              className="uc-liquid-glass-btn inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full text-white/95 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              <ExternalLink className="h-4 w-4" />
+              <ExternalLink className="h-[18px] w-[18px] stroke-[2.2] drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
             </button>
 
             <button
@@ -396,34 +408,34 @@ export function ManageGlassDock({
               onClick={onToggleCollapsed}
               aria-label="Hide studio bar"
               title="Hide bar to preview full gallery"
-              className="uc-liquid-glass-btn inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full text-[#f4f1ea]/75 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4f1ea]"
+              className="uc-liquid-glass-btn inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full text-white/95 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
             >
-              <EyeOff className="h-4 w-4" />
+              <EyeOff className="h-[18px] w-[18px] stroke-[2.2] drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
             </button>
           </div>
 
           {/* Contextual Dirty State Cluster */}
           {hasUnsavedChanges && (
             <>
-              <span aria-hidden="true" className="relative z-10 mx-0.5 h-5 w-px shrink-0 bg-white/18" />
+              <span aria-hidden="true" className="relative z-10 mx-0.5 h-5 w-px shrink-0 bg-white/25" />
               <div className="relative z-10 flex shrink-0 items-center gap-1">
                 <button
                   type="button"
                   onClick={onReset}
                   aria-label="Reset unsaved changes"
                   title="Reset unsaved changes"
-                  className="uc-liquid-glass-btn inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full text-[#f4f1ea]/80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4f1ea]"
+                  className="uc-liquid-glass-btn inline-flex min-h-[40px] min-w-[40px] shrink-0 items-center justify-center rounded-full text-white/95 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                 >
-                  <RotateCcw className="h-3.5 w-3.5" />
+                  <RotateCcw className="h-[18px] w-[18px] stroke-[2.2] drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]" />
                 </button>
                 <button
                   type="button"
                   disabled={saving}
                   onClick={onSave}
-                  className="uc-liquid-glass-active inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition hover:brightness-105 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4f1ea] disabled:opacity-60"
+                  className="uc-liquid-glass-active inline-flex min-h-[40px] shrink-0 items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition hover:brightness-105 active:scale-[0.97] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:opacity-60"
                 >
                   <span className="h-1.5 w-1.5 rounded-full bg-amber-500" aria-hidden="true" />
-                  <Save className="h-3.5 w-3.5" />
+                  <Save className="h-4 w-4 stroke-[2.25]" />
                   <span>{saving ? 'Saving...' : 'Save'}</span>
                 </button>
               </div>

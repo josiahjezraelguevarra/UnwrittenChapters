@@ -198,7 +198,7 @@ export function PhotoLightboxModal({
                   e.stopPropagation();
                   onSelectPhoto(prevPhoto.id);
                 }}
-                className="fixed top-1/2 left-3 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md transition hover:bg-black/85 sm:left-5"
+                className="fixed top-1/2 left-3 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md transition hover:bg-black/85 sm:left-5 sm:flex"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -223,7 +223,11 @@ export function PhotoLightboxModal({
                   className={
                     zoomed
                       ? 'h-auto max-w-none rounded-lg opacity-85'
-                      : 'max-h-[calc(100dvh-7.5rem)] w-auto max-w-[92vw] rounded-lg object-contain opacity-85'
+                      : `${
+                          photos.length > 1
+                            ? 'max-h-[calc(100dvh-11.5rem)] sm:max-h-[calc(100dvh-7.5rem)]'
+                            : 'max-h-[calc(100dvh-7.5rem)]'
+                        } w-auto max-w-[92vw] rounded-lg object-contain opacity-85`
                   }
                 />
               )}
@@ -243,7 +247,11 @@ export function PhotoLightboxModal({
                 } ${
                   zoomed
                     ? 'h-auto max-w-none cursor-zoom-out rounded-lg'
-                    : 'max-h-[calc(100dvh-7.5rem)] w-auto max-w-[92vw] cursor-zoom-in rounded-lg object-contain shadow-2xl'
+                    : `${
+                        photos.length > 1
+                          ? 'max-h-[calc(100dvh-11.5rem)] sm:max-h-[calc(100dvh-7.5rem)]'
+                          : 'max-h-[calc(100dvh-7.5rem)]'
+                      } w-auto max-w-[92vw] cursor-zoom-in rounded-lg object-contain shadow-2xl`
                 } transition-opacity duration-200`}
               />
             </div>
@@ -256,12 +264,40 @@ export function PhotoLightboxModal({
                   e.stopPropagation();
                   onSelectPhoto(nextPhoto.id);
                 }}
-                className="fixed top-1/2 right-3 z-20 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md transition hover:bg-black/85 sm:right-5"
+                className="fixed top-1/2 right-3 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md transition hover:bg-black/85 sm:right-5 sm:flex"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>
             )}
           </div>
+
+          {/* Mobile Below-Image Prev/Next Navigation */}
+          {photos.length > 1 && (
+            <div className="flex shrink-0 items-center justify-center gap-4 border-t border-white/10 bg-black/50 px-4 pt-2.5 pb-[max(0.875rem,env(safe-area-inset-bottom))] backdrop-blur-md sm:hidden">
+              <button
+                type="button"
+                disabled={!prevPhoto}
+                aria-label="Previous photo"
+                onClick={() => prevPhoto && onSelectPhoto(prevPhoto.id)}
+                className="uc-liquid-glass-pill uc-liquid-glass-btn inline-flex h-12 w-12 items-center justify-center rounded-full text-white disabled:opacity-35"
+              >
+                <span className="relative z-10 inline-flex items-center justify-center">
+                  <ChevronLeft className="h-5 w-5 stroke-[2.25]" />
+                </span>
+              </button>
+              <button
+                type="button"
+                disabled={!nextPhoto}
+                aria-label="Next photo"
+                onClick={() => nextPhoto && onSelectPhoto(nextPhoto.id)}
+                className="uc-liquid-glass-pill uc-liquid-glass-btn inline-flex h-12 w-12 items-center justify-center rounded-full text-white disabled:opacity-35"
+              >
+                <span className="relative z-10 inline-flex items-center justify-center">
+                  <ChevronRight className="h-5 w-5 stroke-[2.25]" />
+                </span>
+              </button>
+            </div>
+          )}
         </div>
       )}
     </dialog>

@@ -135,8 +135,8 @@
     position: relative;
     background: linear-gradient(
       180deg,
-      rgba(38, 36, 33, 0.56) 0%,
-      rgba(16, 15, 13, 0.72) 100%
+      rgba(26, 24, 22, 0.72) 0%,
+      rgba(12, 11, 10, 0.84) 100%
     );
     -webkit-backdrop-filter: blur(28px) saturate(190%) brightness(0.94);
     backdrop-filter: blur(28px) saturate(190%) brightness(0.94);
@@ -159,9 +159,9 @@
     z-index: 0;
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.18) 0%,
-      rgba(255, 255, 255, 0.05) 38%,
-      transparent 56%
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.04) 24%,
+      transparent 38%
     );
   }
 
@@ -204,8 +204,8 @@
     position: relative;
     background: linear-gradient(
       180deg,
-      rgba(42, 40, 36, 0.6) 0%,
-      rgba(16, 15, 13, 0.76) 100%
+      rgba(28, 26, 24, 0.74) 0%,
+      rgba(12, 11, 10, 0.86) 100%
     );
     -webkit-backdrop-filter: blur(26px) saturate(190%) brightness(0.95);
     backdrop-filter: blur(26px) saturate(190%) brightness(0.95);
@@ -225,9 +225,9 @@
     z-index: 0;
     background: linear-gradient(
       180deg,
-      rgba(255, 255, 255, 0.18) 0%,
-      rgba(255, 255, 255, 0.04) 45%,
-      transparent 60%
+      rgba(255, 255, 255, 0.16) 0%,
+      rgba(255, 255, 255, 0.04) 24%,
+      transparent 38%
     );
   }
 
