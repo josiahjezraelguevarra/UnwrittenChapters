@@ -1268,17 +1268,17 @@ export function GallerySurface({
         <button
           type="button"
           aria-label="Scroll back to top"
+          title="Back to top"
           onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-          className={`fixed right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full border shadow-lg backdrop-blur-md transition hover:scale-105 ${
-            manageMode ? 'bottom-24 sm:right-6' : 'bottom-16'
+          className={`uc-liquid-glass-pill uc-liquid-glass-btn uc-fade-in fixed right-4 z-30 flex h-11 w-11 items-center justify-center rounded-full text-[#f4f1ea] hover:scale-105 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4f1ea] ${
+            manageMode
+              ? 'bottom-[calc(5.25rem+env(safe-area-inset-bottom))] sm:right-6 sm:bottom-24'
+              : 'bottom-16'
           }`}
-          style={{
-            backgroundColor: hexToRgba(tokens.surface, 0.92),
-            borderColor: tokens.border,
-            color: tokens.fg
-          }}
         >
-          <ArrowUp className="h-4 w-4" />
+          <span className="relative z-10 inline-flex items-center justify-center">
+            <ArrowUp className="h-4 w-4" />
+          </span>
         </button>
       )}
 
