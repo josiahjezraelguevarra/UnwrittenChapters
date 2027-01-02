@@ -87,10 +87,8 @@ export function DemoVideoSection({ dark, onNavigate }: DemoVideoSectionProps) {
           <button
             type="button"
             onClick={() => onNavigate('/g/h5z7z6ap')}
-            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-4 text-xs font-semibold transition ${
-              dark
-                ? 'border-[#f4f1ea]/22 text-[#f4f1ea] hover:bg-[#f4f1ea]/10'
-                : 'border-[#141311]/18 text-[#141311] hover:bg-[#141311]/5'
+            className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold ${
+              dark ? 'uc-glass-btn-dark' : 'uc-glass-btn-light'
             }`}
           >
             <span>Live sample</span>
@@ -134,7 +132,7 @@ export function DemoVideoSection({ dark, onNavigate }: DemoVideoSectionProps) {
           type="button"
           onClick={toggleSound}
           aria-label={muted ? 'Unmute music' : 'Mute music'}
-          className="absolute top-3.5 right-3.5 z-10 inline-flex min-h-[36px] items-center gap-1.5 rounded-full border border-white/25 bg-black/60 px-3.5 text-xs font-semibold text-white backdrop-blur-md transition hover:bg-black/80"
+          className="uc-glass-btn-dark absolute top-3.5 right-3.5 z-10 inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold"
         >
           {muted ? (
             <>

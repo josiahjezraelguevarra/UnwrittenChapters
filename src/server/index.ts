@@ -1,5 +1,6 @@
 import { Hono } from 'hono';
 import { SUPPORT_EMAIL } from '../shared/contact';
+import { ensureMigrations } from './migrations';
 import { bibleRouter } from './routes/bible';
 import { galleriesRouter, isDriveError } from './routes/galleries';
 import { mediaRouter } from './routes/media';
@@ -50,6 +51,16 @@ app.use('/api/*', async (c, next) => {
     if (!origin && referer && !isSameOriginHeader(referer, reqOrigin)) {
       return c.json({ error: 'Cross-origin referer blocked.', code: 'FORBIDDEN_ORIGIN' }, 403);
     }
+  }
+  const path = c.req.path;
+  if (
+    !import.meta.env?.VITEST &&
+    c.env?.DB &&
+    path !== '/api/health' &&
+    path !== '/api/config' &&
+    !path.startsWith('/api/bible/')
+  ) {
+    await ensureMigrations(c.env.DB);
   }
   await next();
 });

@@ -290,10 +290,8 @@ export function WatermarkTool() {
                 key={opt.id}
                 type="button"
                 onClick={() => setPlacement(opt.id)}
-                className={`min-h-[34px] rounded-lg border px-2 text-xs font-medium transition ${
-                  placement === opt.id
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-stone-300 bg-white text-slate-700 hover:bg-stone-50'
+                className={`min-h-[34px] rounded-full px-2 text-xs font-medium ${
+                  placement === opt.id ? 'uc-glass-btn-dark' : 'uc-glass-btn-light'
                 }`}
               >
                 {opt.label}
@@ -346,8 +344,8 @@ export function WatermarkTool() {
                 key={hex}
                 type="button"
                 onClick={() => setColor(hex)}
-                className={`min-h-[32px] rounded-lg border px-3 text-xs font-medium ${
-                  color === hex ? 'border-slate-900 bg-slate-900 text-white' : 'border-stone-300 bg-white'
+                className={`min-h-[32px] rounded-full px-3.5 text-xs font-medium ${
+                  color === hex ? 'uc-glass-btn-dark' : 'uc-glass-btn-light'
                 }`}
               >
                 {label}
@@ -362,7 +360,7 @@ export function WatermarkTool() {
           type="button"
           disabled={files.length === 0 || processing}
           onClick={() => void handleExport()}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+          className="uc-glass-btn-dark inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold disabled:opacity-50"
         >
           {processing ? (
             <>

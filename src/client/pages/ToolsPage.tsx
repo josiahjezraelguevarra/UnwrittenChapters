@@ -60,7 +60,7 @@ export function ToolsPage({ config, onNavigate }: ToolsPageProps) {
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-[#141311]/15 bg-white px-3.5 text-xs font-semibold text-[#141311] transition hover:bg-stone-100"
+              className="uc-glass-btn-light inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>Home</span>
@@ -78,7 +78,7 @@ export function ToolsPage({ config, onNavigate }: ToolsPageProps) {
           <button
             type="button"
             onClick={() => onNavigate('/')}
-            className="inline-flex min-h-[38px] items-center rounded-full bg-[#141311] px-4 text-xs font-semibold text-[#f8f6f2] transition hover:bg-[#2a2824]"
+            className="uc-glass-btn-dark inline-flex min-h-[38px] items-center rounded-full px-4 text-xs font-semibold"
           >
             Create Free Gallery
           </button>
@@ -101,10 +101,8 @@ export function ToolsPage({ config, onNavigate }: ToolsPageProps) {
                 role="tab"
                 aria-selected={selected}
                 onClick={() => selectTab(tab.id)}
-                className={`flex flex-col items-start rounded-2xl border p-3.5 text-left transition ${
-                  selected
-                    ? 'border-[#141311] bg-[#141311] text-[#f8f6f2] shadow-sm'
-                    : 'border-stone-200 bg-white text-slate-800 hover:border-stone-300'
+                className={`flex flex-col items-start rounded-2xl p-3.5 text-left ${
+                  selected ? 'uc-glass-btn-dark' : 'uc-glass-btn-light'
                 }`}
               >
                 <Icon className="h-4 w-4" />

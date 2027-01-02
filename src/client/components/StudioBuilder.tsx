@@ -112,7 +112,7 @@ export function StudioBuilder({
                 <button
                   type="button"
                   onClick={() => setDriveUrls((prev) => (prev.length < 3 ? [...prev, ''] : prev))}
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-slate-700 underline underline-offset-2 hover:text-slate-950"
+                  className="uc-glass-btn-light inline-flex min-h-[32px] items-center gap-1 rounded-full px-3 py-1 text-xs font-semibold"
                 >
                   <Plus className="h-3.5 w-3.5" />
                   <span>Add another Drive link (up to 3)</span>
@@ -150,7 +150,7 @@ export function StudioBuilder({
                       type="button"
                       aria-label={`Remove Drive link ${idx + 1}`}
                       onClick={() => setDriveUrls((prev) => prev.filter((_, i) => i !== idx))}
-                      className="inline-flex min-h-[48px] shrink-0 items-center justify-center rounded-xl border border-stone-300 px-3 text-xs font-medium text-slate-600 hover:bg-stone-100"
+                      className="uc-glass-btn-light inline-flex min-h-[48px] min-w-[48px] shrink-0 items-center justify-center rounded-full px-3 text-xs font-medium"
                     >
                       <X className="h-4 w-4" />
                     </button>
@@ -159,7 +159,7 @@ export function StudioBuilder({
                     <button
                       type="submit"
                       disabled={submitting}
-                      className="inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#141311] px-6 py-2.5 text-sm font-semibold text-[#f8f6f2] transition hover:bg-[#2a2824] disabled:cursor-not-allowed disabled:opacity-50"
+                      className="uc-glass-btn-dark inline-flex min-h-[48px] shrink-0 items-center justify-center gap-2 rounded-full px-6 py-2.5 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50"
                     >
                       {submitting ? (
                         <>

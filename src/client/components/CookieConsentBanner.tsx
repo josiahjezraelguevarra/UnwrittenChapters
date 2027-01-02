@@ -62,7 +62,7 @@ export function CookieConsentBanner({
               type="button"
               onClick={onDismiss}
               aria-label="Close cookie preferences"
-              className="flex min-h-[34px] min-w-[34px] items-center justify-center rounded-lg text-[#141311]/60 transition hover:bg-[#141311]/8 hover:text-[#141311]"
+              className="uc-glass-btn-light flex min-h-[34px] min-w-[34px] items-center justify-center rounded-full"
             >
               <X className="h-4 w-4" />
             </button>
@@ -124,7 +124,7 @@ export function CookieConsentBanner({
             type="button"
             onClick={() => setExpanded((prev) => !prev)}
             aria-expanded={expanded}
-            className="inline-flex min-h-[36px] items-center gap-1 rounded-full px-2.5 text-xs font-medium text-[#141311]/70 transition hover:bg-[#141311]/8 hover:text-[#141311]"
+            className="uc-glass-btn-light inline-flex min-h-[36px] items-center gap-1 rounded-full px-3 text-xs font-medium"
           >
             <span>{expanded ? 'Hide details' : 'Customize'}</span>
             {expanded ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
@@ -134,14 +134,14 @@ export function CookieConsentBanner({
             <button
               type="button"
               onClick={() => onSaveConsent(false)}
-              className="min-h-[38px] rounded-full border border-[#141311]/18 px-3.5 text-xs font-semibold text-[#141311] transition hover:bg-[#141311]/5"
+              className="uc-glass-btn-light min-h-[38px] rounded-full px-3.5 text-xs font-semibold"
             >
               Essential Only
             </button>
             <button
               type="button"
               onClick={() => onSaveConsent(expanded ? preferences : true)}
-              className="min-h-[38px] rounded-full bg-[#141311] px-4 text-xs font-semibold text-white transition hover:bg-[#2a2824]"
+              className="uc-glass-btn-dark min-h-[38px] rounded-full px-4 text-xs font-semibold"
             >
               {expanded ? 'Save Preferences' : 'Accept All'}
             </button>

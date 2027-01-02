@@ -79,10 +79,8 @@ export function ConfirmDeleteModal({
             disabled={busy}
             onClick={onCancel}
             aria-label="Close confirmation dialog"
-            className={`flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-lg transition disabled:opacity-50 ${
-              dark
-                ? 'text-[#f4f1ea]/65 hover:bg-[#f4f1ea]/10 hover:text-[#f4f1ea]'
-                : 'text-slate-400 hover:bg-stone-100 hover:text-slate-700'
+            className={`flex min-h-[36px] min-w-[36px] shrink-0 items-center justify-center rounded-full disabled:opacity-50 ${
+              dark ? 'uc-glass-btn-dark' : 'uc-glass-btn-light'
             }`}
           >
             <X className="h-4 w-4" />
@@ -115,10 +113,8 @@ export function ConfirmDeleteModal({
             type="button"
             disabled={busy}
             onClick={onCancel}
-            className={`min-h-[40px] rounded-xl border px-4 text-sm font-medium transition disabled:opacity-50 ${
-              dark
-                ? 'border-[#f4f1ea]/20 text-[#f4f1ea] hover:bg-[#f4f1ea]/10'
-                : 'border-stone-300 text-slate-700 hover:bg-stone-100'
+            className={`min-h-[40px] rounded-full px-4 text-sm font-medium disabled:opacity-50 ${
+              dark ? 'uc-glass-btn-dark' : 'uc-glass-btn-light'
             }`}
           >
             Cancel
@@ -127,7 +123,7 @@ export function ConfirmDeleteModal({
             type="button"
             disabled={busy}
             onClick={onConfirm}
-            className="min-h-[40px] rounded-xl bg-red-600 px-4 text-sm font-semibold text-white transition hover:bg-red-700 disabled:opacity-50"
+            className="uc-glass-btn-danger min-h-[40px] rounded-full px-5 text-sm font-semibold disabled:opacity-50"
           >
             {busy ? busyLabel : confirmLabel}
           </button>

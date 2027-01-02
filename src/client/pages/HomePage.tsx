@@ -247,10 +247,8 @@ export function HomePage({
       ? 'text-[#f4f1ea]/85 hover:bg-[#f4f1ea]/10 hover:text-[#f4f1ea]'
       : 'text-[#141311]/85 hover:bg-[#141311]/5 hover:text-[#141311]'
   }`;
-  const iconButtonClass = `flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full border transition active:scale-95 ${
-    isDark
-      ? 'border-[#f4f1ea]/20 text-[#f4f1ea] hover:bg-[#f4f1ea]/10'
-      : 'border-[#141311]/15 text-[#141311] hover:bg-[#141311]/5'
+  const iconButtonClass = `flex min-h-[40px] min-w-[40px] items-center justify-center rounded-full ${
+    isDark ? 'uc-glass-btn-dark' : 'uc-glass-btn-light'
   }`;
   const navItems: Array<{
     label: string;
@@ -360,10 +358,8 @@ export function HomePage({
                   setMobileMenuOpen(false);
                   scrollToSection('create', true);
                 }}
-                className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 text-xs font-semibold transition sm:px-4 sm:text-sm ${
-                  isDark
-                    ? 'bg-[#f4f1ea] text-[#141311] hover:bg-[#e5e0d5]'
-                    : 'bg-[#141311] text-[#f8f6f2] hover:bg-[#2a2824]'
+                className={`inline-flex min-h-[40px] shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-xs font-semibold sm:px-4 sm:text-sm ${
+                  isDark ? 'uc-glass-btn-pearl' : 'uc-glass-btn-dark'
                 }`}
               >
                 <span>Try Now</span>
@@ -434,10 +430,8 @@ export function HomePage({
                   <button
                     type="button"
                     onClick={() => scrollToSection('create', true)}
-                    className={`inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-sm font-semibold transition ${
-                      isDark
-                        ? 'bg-[#f4f1ea] text-[#141311] hover:bg-[#e5e0d5]'
-                        : 'bg-[#141311] text-[#f8f6f2] hover:bg-[#2a2824]'
+                    className={`inline-flex min-h-[48px] items-center gap-2 rounded-full px-6 text-sm font-semibold ${
+                      isDark ? 'uc-glass-btn-pearl' : 'uc-glass-btn-dark'
                     }`}
                   >
                     <span>Try Now</span>
@@ -449,10 +443,8 @@ export function HomePage({
                       e.preventDefault();
                       scrollToSection('how-it-works');
                     }}
-                    className={`inline-flex min-h-[48px] items-center rounded-full border px-6 text-sm font-medium transition ${
-                      isDark
-                        ? 'border-[#f4f1ea]/25 text-[#f4f1ea] hover:border-[#f4f1ea]/50 hover:bg-[#f4f1ea]/10'
-                        : 'border-[#141311]/20 text-[#141311] hover:border-[#141311]/50 hover:bg-[#141311]/5'
+                    className={`inline-flex min-h-[48px] items-center rounded-full px-6 text-sm font-medium ${
+                      isDark ? 'uc-glass-btn-dark' : 'uc-glass-btn-light'
                     }`}
                   >
                     Read How It Works
@@ -572,14 +564,14 @@ export function HomePage({
                         <button
                           type="button"
                           onClick={() => onNavigate(item.sharePath)}
-                          className="min-h-[36px] rounded-lg bg-stone-100 px-3 text-xs font-medium text-slate-800 transition hover:bg-stone-200"
+                          className="uc-glass-btn-dark min-h-[36px] rounded-full px-3.5 text-xs font-medium"
                         >
                           View
                         </button>
                         <button
                           type="button"
                           onClick={() => onNavigate(item.managePath)}
-                          className="min-h-[36px] rounded-lg border border-stone-200 px-2.5 text-xs font-medium text-slate-700 transition hover:bg-stone-100"
+                          className="uc-glass-btn-light min-h-[36px] rounded-full px-3 text-xs font-medium"
                         >
                           Manage
                         </button>
@@ -587,7 +579,7 @@ export function HomePage({
                           type="button"
                           aria-label={`Remove ${item.title} from recent list`}
                           onClick={() => setPendingDeleteGallery(item)}
-                          className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-slate-400 hover:bg-red-500/10 hover:text-red-500"
+                          className="uc-glass-btn-light flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full text-slate-500 hover:text-red-600"
                         >
                           <Trash2 className="h-4 w-4" />
                         </button>
@@ -808,10 +800,8 @@ export function HomePage({
               <button
                 type="button"
                 onClick={onOpenDonate}
-                className={`inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold shadow-2xs transition sm:text-sm ${
-                  isDark
-                    ? 'bg-[#f4f1ea] text-[#141311] hover:bg-[#e5e0d5]'
-                    : 'bg-[#141311] text-[#f8f6f2] hover:bg-[#2a2824]'
+                className={`inline-flex min-h-[42px] shrink-0 items-center justify-center gap-2 rounded-full px-5 text-xs font-semibold sm:text-sm ${
+                  isDark ? 'uc-glass-btn-pearl' : 'uc-glass-btn-dark'
                 }`}
               >
                 <Heart className="h-4 w-4" />
@@ -838,10 +828,8 @@ export function HomePage({
               <button
                 type="button"
                 onClick={onOpenDonate}
-                className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-5 text-sm font-semibold transition ${
-                  isDark
-                    ? 'border-[#f4f1ea]/20 bg-[#1b1a17] text-[#f4f1ea] hover:border-[#f4f1ea]/45'
-                    : 'border-[#141311]/20 bg-white text-[#141311] hover:border-[#141311]/45'
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-semibold ${
+                  isDark ? 'uc-glass-btn-dark' : 'uc-glass-btn-light'
                 }`}
               >
                 <Heart className="h-4 w-4" />

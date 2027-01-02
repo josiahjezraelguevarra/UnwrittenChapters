@@ -304,7 +304,7 @@ export function MediaViewPage({ slug, fileId, config, onNavigate }: MediaViewPag
             <button
               type="button"
               onClick={() => onNavigate(backGalleryPath)}
-              className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition hover:opacity-85"
+              className="uc-glass-btn-tint inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full border px-3.5 text-xs font-semibold transition"
               style={{ borderColor: tokens.border, backgroundColor: tokens.bg, color: tokens.fg }}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -328,7 +328,7 @@ export function MediaViewPage({ slug, fileId, config, onNavigate }: MediaViewPag
                 type="button"
                 onClick={() => setZoomed((z) => !z)}
                 aria-pressed={zoomed}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition hover:opacity-85"
+                className="uc-glass-btn-tint inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition"
                 style={{ borderColor: tokens.border, backgroundColor: tokens.bg, color: tokens.fg }}
               >
                 {zoomed ? <ZoomOut className="h-3.5 w-3.5" /> : <ZoomIn className="h-3.5 w-3.5" />}
@@ -343,7 +343,7 @@ export function MediaViewPage({ slug, fileId, config, onNavigate }: MediaViewPag
                 setCopiedLink(true);
                 setTimeout(() => setCopiedLink(false), 2000);
               }}
-              className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 text-xs font-medium transition hover:opacity-85"
+              className="uc-glass-btn-tint inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition"
               style={{ borderColor: tokens.border, backgroundColor: tokens.bg, color: tokens.fg }}
             >
               {copiedLink ? <Check className="h-3.5 w-3.5 text-emerald-500" /> : <Link2 className="h-3.5 w-3.5" />}
@@ -355,10 +355,12 @@ export function MediaViewPage({ slug, fileId, config, onNavigate }: MediaViewPag
                 type="button"
                 aria-pressed={liked}
                 onClick={() => void handleToggleLike(currentItem.id)}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold transition"
+                className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition ${
+                  liked ? 'uc-glass-btn-danger' : 'uc-glass-btn-tint border'
+                }`}
                 style={
                   liked
-                    ? { backgroundColor: '#e11d48', borderColor: '#e11d48', color: '#ffffff' }
+                    ? undefined
                     : { borderColor: tokens.border, backgroundColor: tokens.bg, color: tokens.fg }
                 }
               >
@@ -372,7 +374,7 @@ export function MediaViewPage({ slug, fileId, config, onNavigate }: MediaViewPag
               <a
                 href={mediaFullUrl(slug, currentItem.id, true)}
                 download={currentItem.name}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-xl px-3.5 text-xs font-semibold transition hover:opacity-90"
+                className="uc-glass-btn-tint inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-4 text-xs font-semibold transition"
                 style={{ backgroundColor: tokens.accent, color: tokens.accentFg }}
               >
                 <Download className="h-3.5 w-3.5" />
@@ -415,7 +417,7 @@ export function MediaViewPage({ slug, fileId, config, onNavigate }: MediaViewPag
               type="button"
               aria-label={`Previous ${isVideo ? 'video' : 'photo'}`}
               onClick={() => navigateToSibling(prevItem.id)}
-              className="absolute top-1/2 left-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md transition hover:bg-black/80"
+              className="uc-glass-btn-dark absolute top-1/2 left-3 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full sm:flex"
             >
               <ChevronLeft className="h-5 w-5" />
             </button>
@@ -461,12 +463,46 @@ export function MediaViewPage({ slug, fileId, config, onNavigate }: MediaViewPag
               type="button"
               aria-label={`Next ${isVideo ? 'video' : 'photo'}`}
               onClick={() => navigateToSibling(nextItem.id)}
-              className="absolute top-1/2 right-3 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/55 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md transition hover:bg-black/80"
+              className="uc-glass-btn-dark absolute top-1/2 right-3 z-10 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full sm:flex"
             >
               <ChevronRight className="h-5 w-5" />
             </button>
           )}
         </div>
+
+        {/* Mobile Below-Image Prev/Next Navigation */}
+        {siblingItems.length > 1 && (
+          <div className="flex items-center justify-center gap-4 sm:hidden">
+            <button
+              type="button"
+              disabled={!prevItem}
+              aria-label={`Previous ${isVideo ? 'video' : 'photo'}`}
+              onClick={() => prevItem && navigateToSibling(prevItem.id)}
+              className="uc-glass-btn-tint inline-flex h-12 w-12 items-center justify-center rounded-full border transition disabled:opacity-40"
+              style={{
+                borderColor: tokens.border,
+                backgroundColor: tokens.surface,
+                color: tokens.fg
+              }}
+            >
+              <ChevronLeft className="h-5 w-5 stroke-[2.25]" />
+            </button>
+            <button
+              type="button"
+              disabled={!nextItem}
+              aria-label={`Next ${isVideo ? 'video' : 'photo'}`}
+              onClick={() => nextItem && navigateToSibling(nextItem.id)}
+              className="uc-glass-btn-tint inline-flex h-12 w-12 items-center justify-center rounded-full border transition disabled:opacity-40"
+              style={{
+                borderColor: tokens.border,
+                backgroundColor: tokens.surface,
+                color: tokens.fg
+              }}
+            >
+              <ChevronRight className="h-5 w-5 stroke-[2.25]" />
+            </button>
+          </div>
+        )}
 
         {/* Item Metadata Strip */}
         <div

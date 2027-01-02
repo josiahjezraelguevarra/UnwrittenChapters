@@ -53,6 +53,8 @@ interface GalleryStyleControlsProps {
   showMiniPreview?: boolean;
   compact?: boolean;
   dark?: boolean;
+  bare?: boolean;
+  hideMobileSwatch?: boolean;
 }
 
 const FONT_LIST = Object.values(FONT_PRESETS);
@@ -160,7 +162,9 @@ export function GalleryStyleControls({
   previewBrand,
   showMiniPreview = false,
   compact = false,
-  dark = false
+  dark = false,
+  bare = false,
+  hideMobileSwatch = false
 }: GalleryStyleControlsProps) {
   const customColorId = useId();
   const customHexId = useId();
@@ -204,11 +208,15 @@ export function GalleryStyleControls({
 
   return (
     <div
-      className={`space-y-4 rounded-xl border p-4 sm:col-span-2 ${
-        dark
-          ? 'border-[#f4f1ea]/15 bg-[#161513] text-[#f4f1ea]'
-          : 'border-stone-200 bg-stone-50/40 text-slate-900'
-      }`}
+      className={
+        bare
+          ? `space-y-4 ${dark ? 'text-[#f4f1ea]' : 'text-slate-900'}`
+          : `space-y-4 rounded-xl border p-4 sm:col-span-2 ${
+              dark
+                ? 'border-[#f4f1ea]/15 bg-[#161513] text-[#f4f1ea]'
+                : 'border-stone-200 bg-stone-50/40 text-slate-900'
+            }`
+      }
     >
       {showColors && (
         <div className="space-y-4">
@@ -312,7 +320,11 @@ export function GalleryStyleControls({
               <span>Custom Hex Colors (Background, Surface &amp; Ink)</span>
               <ChevronDown className="h-3.5 w-3.5 opacity-60 transition-transform group-open:rotate-180" />
             </summary>
-            <div className="grid grid-cols-1 gap-2 border-t border-stone-200/70 p-3">
+            <div
+              className={`grid grid-cols-1 gap-2 border-t p-3 ${
+                dark ? 'border-[#f4f1ea]/12' : 'border-stone-200/70'
+              }`}
+            >
               <ColorControlRow
                 label="Gallery Background"
                 hint="Auto (from theme)"
@@ -454,67 +466,69 @@ export function GalleryStyleControls({
               </div>
 
               {/* Compact Mobile Live Swatch Preview (visible when main Preview is below the fold) */}
-              <div
-                aria-label="Compact framing preview"
-                className="rounded-xl border p-3 xl:hidden"
-                style={{
-                  backgroundColor: tokens.bg,
-                  color: tokens.fg,
-                  borderColor: tokens.border,
-                  fontFamily: fontMeta.bodyFamily
-                }}
-              >
-                <p
-                  className="truncate text-sm font-bold"
-                  style={{ fontFamily: fontMeta.headingFamily }}
+              {!hideMobileSwatch && (
+                <div
+                  aria-label="Compact framing preview"
+                  className="rounded-xl border p-3 xl:hidden"
+                  style={{
+                    backgroundColor: tokens.bg,
+                    color: tokens.fg,
+                    borderColor: tokens.border,
+                    fontFamily: fontMeta.bodyFamily
+                  }}
                 >
-                  {previewTitle || 'Gallery Title'}
-                </p>
-                <div className="mt-2 grid grid-cols-3" style={{ gap: gapPx }}>
-                  {['from-amber-200 to-stone-300', 'from-rose-200 to-amber-100', 'from-slate-300 to-stone-200'].map(
-                    (grad, i) => (
-                      <div
-                        key={i}
-                        className="overflow-hidden"
-                        style={{
-                          borderRadius: previewRadius,
-                          backgroundColor:
-                            values.cardStyle === 'polaroid'
-                              ? '#ffffff'
-                              : values.cardStyle === 'clean'
-                                ? tokens.cardBg
-                                : tokens.surface,
-                          border:
-                            values.cardStyle === 'clean' ? 'none' : `1px solid ${tokens.border}`,
-                          padding:
-                            values.cardStyle === 'mat'
-                              ? '4px'
-                              : values.cardStyle === 'polaroid'
-                                ? '4px 4px 10px'
-                                : '0px',
-                          boxShadow:
-                            values.cardStyle === 'shadow'
-                              ? '0 4px 10px rgba(15,23,42,0.16)'
-                              : undefined
-                        }}
-                      >
+                  <p
+                    className="truncate text-sm font-bold"
+                    style={{ fontFamily: fontMeta.headingFamily }}
+                  >
+                    {previewTitle || 'Gallery Title'}
+                  </p>
+                  <div className="mt-2 grid grid-cols-3" style={{ gap: gapPx }}>
+                    {['from-amber-200 to-stone-300', 'from-rose-200 to-amber-100', 'from-slate-300 to-stone-200'].map(
+                      (grad, i) => (
                         <div
-                          className={`aspect-[4/3] bg-gradient-to-br ${grad}`}
+                          key={i}
+                          className="overflow-hidden"
                           style={{
-                            borderRadius:
-                              values.cardStyle === 'mat' || values.cardStyle === 'polaroid'
-                                ? '3px'
-                                : previewRadius
+                            borderRadius: previewRadius,
+                            backgroundColor:
+                              values.cardStyle === 'polaroid'
+                                ? '#ffffff'
+                                : values.cardStyle === 'clean'
+                                  ? tokens.cardBg
+                                  : tokens.surface,
+                            border:
+                              values.cardStyle === 'clean' ? 'none' : `1px solid ${tokens.border}`,
+                            padding:
+                              values.cardStyle === 'mat'
+                                ? '4px'
+                                : values.cardStyle === 'polaroid'
+                                  ? '4px 4px 10px'
+                                  : '0px',
+                            boxShadow:
+                              values.cardStyle === 'shadow'
+                                ? '0 4px 10px rgba(15,23,42,0.16)'
+                                : undefined
                           }}
-                        />
-                        {values.captionMode === 'below' && values.cardStyle !== 'polaroid' && (
-                          <div className="mt-1 h-1 w-8 rounded-full bg-current opacity-35" />
-                        )}
-                      </div>
-                    )
-                  )}
+                        >
+                          <div
+                            className={`aspect-[4/3] bg-gradient-to-br ${grad}`}
+                            style={{
+                              borderRadius:
+                                values.cardStyle === 'mat' || values.cardStyle === 'polaroid'
+                                  ? '3px'
+                                  : previewRadius
+                            }}
+                          />
+                          {values.captionMode === 'below' && values.cardStyle !== 'polaroid' && (
+                            <div className="mt-1 h-1 w-8 rounded-full bg-current opacity-35" />
+                          )}
+                        </div>
+                      )
+                    )}
+                  </div>
                 </div>
-              </div>
+              )}
             </div>
           )}
 

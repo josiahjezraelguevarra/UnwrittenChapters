@@ -175,7 +175,14 @@ export function App() {
   return (
     <>
       {manageMatch ? (
-        <ManagePage slug={manageMatch[1]} onNavigate={navigate} />
+        <ManagePage
+          slug={manageMatch[1]}
+          appName={config.appName}
+          feedbackFormUrl={config.feedbackFormUrl}
+          reportFormUrl={config.reportFormUrl}
+          onOpenDonate={() => setDonateOpen(true)}
+          onNavigate={navigate}
+        />
       ) : mediaViewMatch ? (
         <MediaViewPage
           slug={mediaViewMatch[1]}

@@ -396,7 +396,7 @@ export function GalleryPage({ slug, config, onOpenDonate, onNavigate }: GalleryP
             type="button"
             aria-label="Close report dialog"
             onClick={() => setReportOpen(false)}
-            className="flex min-h-[36px] min-w-[36px] items-center justify-center rounded-lg text-slate-500 hover:bg-stone-100"
+            className="uc-glass-btn-light flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full"
           >
             <X className="h-4 w-4" />
           </button>
@@ -410,7 +410,7 @@ export function GalleryPage({ slug, config, onOpenDonate, onNavigate }: GalleryP
             <button
               type="button"
               onClick={() => setReportOpen(false)}
-              className="min-h-[40px] w-full rounded-xl bg-slate-900 text-sm font-medium text-white"
+              className="uc-glass-btn-dark min-h-[40px] w-full rounded-full text-sm font-medium"
             >
               Close
             </button>
@@ -459,7 +459,7 @@ export function GalleryPage({ slug, config, onOpenDonate, onNavigate }: GalleryP
             <button
               type="submit"
               disabled={reportStatus === 'sending'}
-              className="min-h-[44px] w-full rounded-xl bg-red-600 text-sm font-semibold text-white hover:bg-red-700 disabled:opacity-50"
+              className="uc-glass-btn-danger min-h-[44px] w-full rounded-full text-sm font-semibold disabled:opacity-50"
             >
               {reportStatus === 'sending' ? 'Submitting...' : 'Submit Report'}
             </button>
