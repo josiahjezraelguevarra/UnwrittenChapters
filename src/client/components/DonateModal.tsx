@@ -66,10 +66,10 @@ export function DonateModal({
             type="button"
             onClick={onClose}
             aria-label="Close donation dialog"
-            className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-lg transition focus-visible:outline-2 focus-visible:outline-offset-2 ${
+            className={`flex min-h-[44px] min-w-[44px] items-center justify-center rounded-full focus-visible:outline-2 focus-visible:outline-offset-2 ${
               dark
-                ? 'text-[#f4f1ea]/70 hover:bg-[#f4f1ea]/10 hover:text-[#f4f1ea] focus-visible:outline-[#f4f1ea]'
-                : 'text-slate-500 hover:bg-slate-100 hover:text-slate-900 focus-visible:outline-slate-900'
+                ? 'uc-glass-btn-dark focus-visible:outline-[#f4f1ea]'
+                : 'uc-glass-btn-light focus-visible:outline-slate-900'
             }`}
           >
             <X className="h-5 w-5" />

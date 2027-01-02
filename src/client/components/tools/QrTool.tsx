@@ -114,10 +114,8 @@ export function QrTool() {
               key={mode}
               type="button"
               onClick={() => setTheme(mode)}
-              className={`min-h-[38px] rounded-xl border text-xs font-semibold ${
-                theme === mode
-                  ? 'border-slate-900 bg-slate-900 text-white'
-                  : 'border-stone-300 bg-white text-slate-700'
+              className={`min-h-[38px] rounded-full text-xs font-semibold ${
+                theme === mode ? 'uc-glass-btn-dark' : 'uc-glass-btn-light'
               }`}
             >
               {label}
@@ -130,7 +128,7 @@ export function QrTool() {
             type="button"
             disabled={!previewUrl}
             onClick={() => triggerFileDownload(previewUrl, 'gallery-4x6-card.png')}
-            className="inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+            className="uc-glass-btn-dark inline-flex min-h-[42px] w-full items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold disabled:opacity-50"
           >
             <Download className="h-4 w-4" />
             <span>Download 4×6 Print Card (.png)</span>
@@ -141,7 +139,7 @@ export function QrTool() {
               onClick={async () =>
                 triggerFileDownload(await generateQrPngDataUrl(cleanUrl), 'gallery-qr.png')
               }
-              className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-slate-700 hover:bg-stone-50"
+              className="uc-glass-btn-light inline-flex min-h-[38px] items-center justify-center gap-1 rounded-full text-xs font-semibold"
             >
               <Download className="h-3.5 w-3.5" />
               <span>QR .png</span>
@@ -151,7 +149,7 @@ export function QrTool() {
               onClick={async () =>
                 downloadSvgMarkup(await generateQrSvg(cleanUrl), 'gallery-qr.svg')
               }
-              className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-slate-700 hover:bg-stone-50"
+              className="uc-glass-btn-light inline-flex min-h-[38px] items-center justify-center gap-1 rounded-full text-xs font-semibold"
             >
               <Download className="h-3.5 w-3.5" />
               <span>QR .svg</span>
@@ -171,7 +169,7 @@ export function QrTool() {
                 img.onload = () => win.print();
                 doc.body.appendChild(img);
               }}
-              className="inline-flex min-h-[38px] items-center justify-center gap-1 rounded-xl border border-stone-300 bg-white text-xs font-semibold text-slate-700 hover:bg-stone-50 disabled:opacity-50"
+              className="uc-glass-btn-light inline-flex min-h-[38px] items-center justify-center gap-1 rounded-full text-xs font-semibold disabled:opacity-50"
             >
               <Printer className="h-3.5 w-3.5" />
               <span>Print</span>

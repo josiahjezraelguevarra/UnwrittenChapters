@@ -209,10 +209,8 @@ export function StatusErrorPage({
               <button
                 type="button"
                 onClick={secondaryAction.onClick}
-                className={`inline-flex min-h-[44px] items-center gap-2 rounded-full border px-5 text-sm font-medium transition active:scale-[0.98] ${
-                  dark
-                    ? 'border-[#f4f1ea]/22 bg-[#1b1a17] text-[#f4f1ea] hover:bg-[#252320]'
-                    : 'border-[#141311]/18 bg-white text-[#141311] hover:bg-stone-100'
+                className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-sm font-medium ${
+                  dark ? 'uc-glass-btn-dark' : 'uc-glass-btn-light'
                 }`}
               >
                 {renderActionIcon(secondaryAction.icon)}
@@ -222,10 +220,8 @@ export function StatusErrorPage({
             <button
               type="button"
               onClick={primaryAction.onClick}
-              className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 text-sm font-semibold shadow-sm transition active:scale-[0.98] ${
-                dark
-                  ? 'bg-[#f4f1ea] text-[#141311] hover:bg-[#e5e0d5]'
-                  : 'bg-[#141311] text-[#f8f6f2] hover:bg-[#2a2824]'
+              className={`inline-flex min-h-[44px] items-center gap-2 rounded-full px-6 text-sm font-semibold ${
+                dark ? 'uc-glass-btn-pearl' : 'uc-glass-btn-dark'
               }`}
             >
               {renderActionIcon(primaryAction.icon)}

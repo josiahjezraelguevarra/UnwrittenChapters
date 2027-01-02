@@ -399,10 +399,10 @@ export function GallerySurface({
       <button
         type="button"
         onClick={previewMode && !manageMode ? undefined : onOpenDonate}
-        className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition hover:opacity-85"
+        className="uc-glass-btn-tint inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3.5 text-xs font-medium transition"
         style={{
           borderColor: tokens.border,
-          backgroundColor: hexToRgba(tokens.surface, 0.85),
+          backgroundColor: hexToRgba(tokens.surface, 0.72),
           color: tokens.fg
         }}
       >
@@ -528,7 +528,7 @@ export function GallerySurface({
             <button
               type="button"
               onClick={previewMode ? undefined : scrollToGallery}
-              className="inline-flex min-h-[44px] items-center gap-2 rounded-full border border-white/35 bg-black/35 px-5 text-xs font-semibold tracking-wide text-white backdrop-blur-md transition hover:bg-black/55 active:scale-[0.97]"
+              className="uc-glass-btn-dark inline-flex min-h-[44px] items-center gap-2 rounded-full px-5 text-xs font-semibold tracking-wide"
             >
               <span>View Gallery</span>
               <ChevronDown className="uc-hero-bounce h-4 w-4" />
@@ -691,7 +691,7 @@ export function GallerySurface({
                   key={key}
                   type="button"
                   onClick={() => onMediaFilterChange(key)}
-                  className="min-h-[38px] shrink-0 rounded-full px-3 text-xs font-medium whitespace-nowrap transition hover:opacity-90"
+                  className="uc-glass-btn-tint min-h-[38px] shrink-0 rounded-full px-3 text-xs font-medium whitespace-nowrap transition"
                   style={
                     active
                       ? activeAccentStyle
@@ -784,7 +784,7 @@ export function GallerySurface({
                 type="button"
                 disabled={Boolean(zipProgress)}
                 onClick={previewMode ? undefined : onBatchDownload}
-                className="inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold transition hover:opacity-90 disabled:opacity-75 sm:px-3.5"
+                className="uc-glass-btn-tint inline-flex min-h-[38px] shrink-0 items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition disabled:opacity-75 sm:px-4"
                 style={activeAccentStyle}
               >
                 {zipProgress ? (
@@ -811,7 +811,7 @@ export function GallerySurface({
             <button
               type="button"
               onClick={() => onSelectedFolderPathChange('__ALL__')}
-              className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition hover:opacity-90"
+              className="uc-glass-btn-tint inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition"
               style={
                 selectedFolderPath === '__ALL__'
                   ? {
@@ -836,7 +836,7 @@ export function GallerySurface({
                   key={folder.id}
                   type="button"
                   onClick={() => onSelectedFolderPathChange(folder.path)}
-                  className="inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-lg border px-3 text-xs font-medium transition hover:opacity-90"
+                  className="uc-glass-btn-tint inline-flex min-h-[32px] shrink-0 items-center gap-1.5 rounded-full border px-3 text-xs font-medium transition"
                   style={
                     active
                       ? {
@@ -914,7 +914,7 @@ export function GallerySurface({
                 <button
                   type="button"
                   onClick={onCancelZip}
-                  className="min-h-[36px] rounded-lg border border-red-300 px-3 text-xs font-medium text-red-600 hover:bg-red-50"
+                  className="uc-glass-btn-danger min-h-[36px] rounded-full px-3.5 text-xs font-semibold"
                 >
                   Cancel
                 </button>
@@ -945,7 +945,7 @@ export function GallerySurface({
                 onSelectedFolderPathChange('__ALL__');
                 onSearchQueryChange?.('');
               }}
-              className="mt-4 min-h-[40px] rounded-xl px-4 text-xs font-medium"
+              className="uc-glass-btn-tint mt-4 min-h-[40px] rounded-full px-5 text-xs font-semibold"
               style={activeAccentStyle}
             >
               Reset Filters
@@ -1140,10 +1140,8 @@ export function GallerySurface({
                               e.stopPropagation();
                               onToggleLike?.(item.id);
                             }}
-                            className={`pointer-events-auto inline-flex min-h-[32px] min-w-[32px] items-center justify-center gap-1 rounded-full px-2 text-xs font-semibold shadow-md ring-1 backdrop-blur-md transition sm:min-h-[36px] sm:min-w-[36px] sm:px-2.5 ${
-                              liked
-                                ? 'bg-rose-600 text-white ring-rose-400/40 hover:bg-rose-500'
-                                : 'bg-black/55 text-white ring-white/15 hover:bg-black/75'
+                            className={`pointer-events-auto inline-flex min-h-[32px] min-w-[32px] items-center justify-center gap-1 rounded-full px-2 text-xs font-semibold sm:min-h-[36px] sm:min-w-[36px] sm:px-2.5 ${
+                              liked ? 'uc-glass-btn-danger' : 'uc-glass-btn-dark'
                             }`}
                           >
                             <Heart className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${liked ? 'fill-current' : ''}`} />
@@ -1158,7 +1156,7 @@ export function GallerySurface({
                             aria-label={`Download ${item.name}`}
                             title="Download original file"
                             onClick={(e) => e.stopPropagation()}
-                            className="pointer-events-auto flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full bg-black/55 text-white shadow-md ring-1 ring-white/15 backdrop-blur-md transition hover:bg-black/75"
+                            className="uc-glass-btn-dark pointer-events-auto flex min-h-[36px] min-w-[36px] items-center justify-center rounded-full"
                           >
                             <Download className="h-4 w-4" />
                           </a>

@@ -90,7 +90,7 @@ export function ExifStripperTool() {
         type="button"
         disabled={files.length === 0 || processing}
         onClick={() => void handleStripAndDownload()}
-        className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+        className="uc-glass-btn-dark inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold disabled:opacity-50"
       >
         {processing ? (
           <>

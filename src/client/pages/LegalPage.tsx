@@ -83,10 +83,8 @@ export function LegalPage({
             <button
               type="button"
               onClick={() => onNavigate('/')}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition ${
-                dark
-                  ? 'border-[#f4f1ea]/18 bg-[#1b1a17] text-[#f4f1ea] hover:bg-[#24221e]'
-                  : 'border-[#141311]/15 bg-white text-[#141311] hover:bg-stone-100'
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${
+                dark ? 'uc-glass-btn-dark' : 'uc-glass-btn-light'
               }`}
             >
               <ArrowLeft className="h-3.5 w-3.5" />
@@ -99,14 +97,14 @@ export function LegalPage({
                 onNavigate('/privacy');
               }}
               aria-current={isPrivacy ? 'page' : undefined}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold ${
                 isPrivacy
                   ? dark
-                    ? 'bg-[#f4f1ea] text-[#141311]'
-                    : 'bg-[#141311] text-[#f8f6f2]'
+                    ? 'uc-glass-btn-pearl'
+                    : 'uc-glass-btn-dark'
                   : dark
-                    ? 'text-[#f4f1ea]/75 hover:bg-[#f4f1ea]/10'
-                    : 'text-[#141311]/75 hover:bg-[#141311]/5'
+                    ? 'uc-glass-btn-dark'
+                    : 'uc-glass-btn-light'
               }`}
             >
               <ShieldCheck className="h-3.5 w-3.5" />
@@ -119,14 +117,14 @@ export function LegalPage({
                 onNavigate('/terms');
               }}
               aria-current={!isPrivacy ? 'page' : undefined}
-              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold transition ${
+              className={`inline-flex min-h-[36px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold ${
                 !isPrivacy
                   ? dark
-                    ? 'bg-[#f4f1ea] text-[#141311]'
-                    : 'bg-[#141311] text-[#f8f6f2]'
+                    ? 'uc-glass-btn-pearl'
+                    : 'uc-glass-btn-dark'
                   : dark
-                    ? 'text-[#f4f1ea]/75 hover:bg-[#f4f1ea]/10'
-                    : 'text-[#141311]/75 hover:bg-[#141311]/5'
+                    ? 'uc-glass-btn-dark'
+                    : 'uc-glass-btn-light'
               }`}
             >
               <FileText className="h-3.5 w-3.5" />
@@ -219,10 +217,8 @@ export function LegalPage({
                 <button
                   type="button"
                   onClick={onOpenCookieSettings}
-                  className={`mt-4 inline-flex min-h-[38px] items-center gap-2 rounded-full border px-4 text-xs font-semibold transition ${
-                    dark
-                      ? 'border-[#f4f1ea]/20 hover:bg-[#f4f1ea]/10'
-                      : 'border-[#141311]/18 hover:bg-stone-100'
+                  className={`mt-4 inline-flex min-h-[38px] items-center gap-2 rounded-full px-4 text-xs font-semibold ${
+                    dark ? 'uc-glass-btn-dark' : 'uc-glass-btn-light'
                   }`}
                 >
                   <Cookie className="h-3.5 w-3.5" />

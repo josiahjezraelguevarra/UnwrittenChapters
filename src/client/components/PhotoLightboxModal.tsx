@@ -116,7 +116,7 @@ export function PhotoLightboxModal({
                 aria-pressed={zoomed}
                 aria-label={zoomed ? 'Fit photo to screen' : 'Zoom photo'}
                 title={zoomed ? 'Fit to screen' : 'Zoom full size'}
-                className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 text-xs font-medium text-white transition hover:bg-white/20"
+                className="uc-glass-btn-dark inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3 text-xs font-medium"
               >
                 {zoomed ? <ZoomOut className="h-4 w-4" /> : <ZoomIn className="h-4 w-4" />}
                 <span className="hidden sm:inline">{zoomed ? 'Fit' : 'Zoom'}</span>
@@ -128,10 +128,8 @@ export function PhotoLightboxModal({
                   aria-pressed={liked}
                   aria-label={liked ? `Unlike ${activePhoto.name}` : `Like ${activePhoto.name}`}
                   onClick={() => onToggleLike(activePhoto.id)}
-                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full border px-3 text-xs font-semibold transition ${
-                    liked
-                      ? 'border-rose-500 bg-rose-600 text-white hover:bg-rose-500'
-                      : 'border-white/15 bg-white/10 text-white hover:bg-white/20'
+                  className={`inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3 text-xs font-semibold ${
+                    liked ? 'uc-glass-btn-danger' : 'uc-glass-btn-dark'
                   }`}
                 >
                   <Heart className={`h-4 w-4 ${liked ? 'fill-current' : ''}`} />
@@ -144,7 +142,7 @@ export function PhotoLightboxModal({
                   href={mediaFullUrl(slug, activePhoto.id, true)}
                   download={activePhoto.name}
                   aria-label={`Download ${activePhoto.name}`}
-                  className="inline-flex min-h-[38px] items-center gap-1.5 rounded-full bg-white px-3.5 text-xs font-semibold text-slate-950 transition hover:bg-white/90"
+                  className="uc-glass-btn-pearl inline-flex min-h-[38px] items-center gap-1.5 rounded-full px-3.5 text-xs font-semibold"
                 >
                   <Download className="h-4 w-4" />
                   <span className="hidden sm:inline">Download</span>
@@ -155,7 +153,7 @@ export function PhotoLightboxModal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close photo viewer"
-                className="flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full border border-white/15 bg-white/10 text-white transition hover:bg-white/20"
+                className="uc-glass-btn-dark flex min-h-[38px] min-w-[38px] items-center justify-center rounded-full"
               >
                 <X className="h-4 w-4" />
               </button>
@@ -198,7 +196,7 @@ export function PhotoLightboxModal({
                   e.stopPropagation();
                   onSelectPhoto(prevPhoto.id);
                 }}
-                className="fixed top-1/2 left-3 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md transition hover:bg-black/85 sm:left-5 sm:flex"
+                className="uc-glass-btn-dark fixed top-1/2 left-3 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full sm:left-5 sm:flex"
               >
                 <ChevronLeft className="h-5 w-5" />
               </button>
@@ -264,7 +262,7 @@ export function PhotoLightboxModal({
                   e.stopPropagation();
                   onSelectPhoto(nextPhoto.id);
                 }}
-                className="fixed top-1/2 right-3 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full bg-black/60 text-white shadow-lg ring-1 ring-white/20 backdrop-blur-md transition hover:bg-black/85 sm:right-5 sm:flex"
+                className="uc-glass-btn-dark fixed top-1/2 right-3 z-20 hidden h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full sm:right-5 sm:flex"
               >
                 <ChevronRight className="h-5 w-5" />
               </button>

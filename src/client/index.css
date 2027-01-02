@@ -292,6 +292,145 @@
       line-height: 1.4rem;
     }
   }
+
+  /* Unified Liquid Glass Button System */
+  .uc-glass-btn-dark,
+  .uc-glass-btn-light,
+  .uc-glass-btn-pearl,
+  .uc-glass-btn-danger,
+  .uc-glass-btn-tint {
+    -webkit-backdrop-filter: blur(22px) saturate(185%);
+    backdrop-filter: blur(22px) saturate(185%);
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      filter 180ms ease,
+      transform 130ms ease,
+      color 160ms ease;
+  }
+
+  .uc-glass-btn-dark {
+    background: linear-gradient(
+      180deg,
+      rgba(44, 42, 38, 0.78) 0%,
+      rgba(16, 15, 13, 0.9) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.22);
+    color: #f8f6f2;
+    box-shadow:
+      0 10px 24px rgba(0, 0, 0, 0.24),
+      0 2px 6px rgba(0, 0, 0, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.34),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.08);
+  }
+
+  .uc-glass-btn-dark:hover:not(:disabled) {
+    filter: brightness(1.12);
+    border-color: rgba(255, 255, 255, 0.34);
+    box-shadow:
+      0 12px 28px rgba(0, 0, 0, 0.3),
+      inset 0 1px 0 rgba(255, 255, 255, 0.44),
+      inset 0 -1px 0 rgba(255, 255, 255, 0.12);
+  }
+
+  .uc-glass-btn-light {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.82) 0%,
+      rgba(244, 240, 232, 0.68) 100%
+    );
+    border: 1px solid rgba(20, 19, 17, 0.14);
+    color: #141311;
+    box-shadow:
+      0 8px 20px rgba(20, 19, 17, 0.08),
+      0 1px 3px rgba(20, 19, 17, 0.06),
+      inset 0 1px 0 rgba(255, 255, 255, 0.96),
+      inset 0 -1px 0 rgba(20, 19, 17, 0.06);
+  }
+
+  .uc-glass-btn-light:hover:not(:disabled) {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.94) 0%,
+      rgba(244, 240, 232, 0.82) 100%
+    );
+    border-color: rgba(20, 19, 17, 0.24);
+    box-shadow:
+      0 10px 24px rgba(20, 19, 17, 0.12),
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(20, 19, 17, 0.08);
+  }
+
+  .uc-glass-btn-pearl {
+    background: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(238, 233, 224, 0.86) 100%
+    );
+    border: 1px solid rgba(255, 255, 255, 0.65);
+    color: #141311;
+    box-shadow:
+      0 10px 26px rgba(0, 0, 0, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(20, 19, 17, 0.08);
+  }
+
+  .uc-glass-btn-pearl:hover:not(:disabled) {
+    filter: brightness(1.04);
+    box-shadow:
+      0 12px 30px rgba(0, 0, 0, 0.34),
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      inset 0 -1px 0 rgba(20, 19, 17, 0.1);
+  }
+
+  .uc-glass-btn-danger {
+    background: linear-gradient(
+      180deg,
+      rgba(239, 68, 68, 0.84) 0%,
+      rgba(190, 18, 60, 0.9) 100%
+    );
+    border: 1px solid rgba(255, 195, 195, 0.38);
+    color: #ffffff;
+    box-shadow:
+      0 10px 24px rgba(190, 18, 60, 0.28),
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.14);
+  }
+
+  .uc-glass-btn-danger:hover:not(:disabled) {
+    filter: brightness(1.08);
+    border-color: rgba(255, 220, 220, 0.52);
+  }
+
+  .uc-glass-btn-tint {
+    background-image: linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.22) 0%,
+      rgba(255, 255, 255, 0.04) 48%,
+      rgba(0, 0, 0, 0.06) 100%
+    );
+    box-shadow:
+      0 6px 18px rgba(0, 0, 0, 0.1),
+      inset 0 1px 0 rgba(255, 255, 255, 0.36),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+  }
+
+  .uc-glass-btn-tint:hover:not(:disabled) {
+    filter: brightness(1.06);
+    box-shadow:
+      0 8px 22px rgba(0, 0, 0, 0.14),
+      inset 0 1px 0 rgba(255, 255, 255, 0.46),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.1);
+  }
+
+  .uc-glass-btn-dark:active:not(:disabled),
+  .uc-glass-btn-light:active:not(:disabled),
+  .uc-glass-btn-pearl:active:not(:disabled),
+  .uc-glass-btn-danger:active:not(:disabled),
+  .uc-glass-btn-tint:active:not(:disabled) {
+    transform: scale(0.97);
+  }
 }
 
 @keyframes uc-dropdown-in {
@@ -647,6 +786,14 @@ html.uc-theme-transition *::after {
     opacity: 1;
     transform: none;
     transition: none;
+  }
+
+  .uc-glass-btn-dark:active:not(:disabled),
+  .uc-glass-btn-light:active:not(:disabled),
+  .uc-glass-btn-pearl:active:not(:disabled),
+  .uc-glass-btn-danger:active:not(:disabled),
+  .uc-glass-btn-tint:active:not(:disabled) {
+    transform: none;
   }
 }
 

@@ -97,7 +97,7 @@ export function GalleryLockScreen({ slug, gallery, onUnlocked }: GalleryLockScre
           <button
             type="submit"
             disabled={unlocking}
-            className="min-h-[44px] w-full rounded-xl px-4 text-sm font-semibold transition hover:opacity-90 disabled:opacity-50"
+            className="uc-glass-btn-tint min-h-[44px] w-full rounded-full border px-4 text-sm font-semibold transition disabled:opacity-50"
             style={{
               backgroundColor: tokens.accent,
               color: tokens.accentFg,

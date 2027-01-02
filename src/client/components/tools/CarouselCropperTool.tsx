@@ -166,10 +166,8 @@ export function CarouselCropperTool() {
                 key={p.id}
                 type="button"
                 onClick={() => setPreset(p.id)}
-                className={`min-h-[36px] rounded-lg border px-2 text-xs font-medium transition ${
-                  preset === p.id
-                    ? 'border-slate-900 bg-slate-900 text-white'
-                    : 'border-stone-300 bg-white text-slate-700 hover:bg-stone-50'
+                className={`min-h-[36px] rounded-full px-2.5 text-xs font-medium ${
+                  preset === p.id ? 'uc-glass-btn-dark' : 'uc-glass-btn-light'
                 }`}
               >
                 {p.label}
@@ -216,7 +214,7 @@ export function CarouselCropperTool() {
           type="button"
           disabled={!file || exporting}
           onClick={() => void handleExport()}
-          className="inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 text-xs font-semibold text-white hover:bg-slate-800 disabled:opacity-50"
+          className="uc-glass-btn-dark inline-flex min-h-[44px] w-full items-center justify-center gap-2 rounded-full px-4 text-xs font-semibold disabled:opacity-50"
         >
           {exporting ? (
             <>

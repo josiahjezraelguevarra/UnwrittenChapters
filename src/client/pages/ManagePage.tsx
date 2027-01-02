@@ -789,7 +789,7 @@ export function ManagePage({
             <button
               type="submit"
               disabled={authenticating}
-              className="min-h-[44px] w-full rounded-xl bg-slate-900 text-sm font-semibold text-white transition hover:bg-slate-800 disabled:opacity-50"
+              className="uc-glass-btn-dark min-h-[44px] w-full rounded-full text-sm font-semibold disabled:opacity-50"
             >
               {authenticating ? 'Verifying...' : 'Open Manager'}
             </button>
