@@ -36,7 +36,10 @@ import {
   ManageGlassDock,
   type ManagePanelId
 } from '../components/manage/ManageGlassDock';
-import { ManageGlassDrawer } from '../components/manage/ManageGlassDrawer';
+import {
+  ManageGlassDrawer,
+  type ManageDrawerSide
+} from '../components/manage/ManageGlassDrawer';
 import {
   AccessPanel,
   DesignPanel,
@@ -57,7 +60,18 @@ import {
   updateManageGallery,
   type ManageGalleryResponse
 } from '../lib/api';
+import { canUsePreferenceStorage } from '../lib/cookieConsent';
 import { usePageSeo } from '../lib/seo';
+
+const MANAGE_DRAWER_SIDE_KEY = 'uc_manage_drawer_side';
+
+function loadInitialDrawerSide(): ManageDrawerSide {
+  try {
+    return localStorage.getItem(MANAGE_DRAWER_SIDE_KEY) === 'left' ? 'left' : 'right';
+  } catch {
+    return 'right';
+  }
+}
 
 interface ManagePageProps {
   slug: string;
@@ -188,8 +202,20 @@ export function ManagePage({
   const [searchQuery, setSearchQuery] = useState('');
   const [previewViewport, setPreviewViewport] = useState<'desktop' | 'mobile'>('desktop');
   const [activePanel, setActivePanel] = useState<ManagePanelId | null>(null);
+  const [drawerSide, setDrawerSide] = useState<ManageDrawerSide>(loadInitialDrawerSide);
   const [designSection, setDesignSection] = useState<'layout' | 'colors' | 'framing'>('layout');
   const [dockCollapsed, setDockCollapsed] = useState(false);
+
+  const handleChangeDrawerSide = useCallback((nextSide: ManageDrawerSide) => {
+    setDrawerSide(nextSide);
+    if (canUsePreferenceStorage()) {
+      try {
+        localStorage.setItem(MANAGE_DRAWER_SIDE_KEY, nextSide);
+      } catch {
+        // Ignore storage errors
+      }
+    }
+  }, []);
 
   const formRef = useRef<HTMLFormElement>(null);
 
@@ -914,8 +940,12 @@ export function ManagePage({
       {/* Floating Top-Center Notification Stack */}
       {(justCreated || toast || error) && (
         <div
-          className={`fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 z-50 flex w-[min(94vw,34rem)] -translate-x-1/2 flex-col gap-2.5 ${
-            activePanel ? 'lg:left-[calc(50%-208px)]' : ''
+          className={`fixed top-[max(0.75rem,env(safe-area-inset-top))] left-1/2 z-50 flex w-[min(94vw,34rem)] -translate-x-1/2 flex-col gap-2.5 transition-[left] duration-200 ${
+            activePanel
+              ? drawerSide === 'left'
+                ? 'lg:left-[calc(50%+208px)]'
+                : 'lg:left-[calc(50%-208px)]'
+              : ''
           }`}
         >
           {justCreated && (
@@ -1030,6 +1060,8 @@ export function ManagePage({
           }
           subtitle={activePanelMeta.subtitle}
           icon={<ActivePanelIcon className="h-4 w-4" />}
+          side={drawerSide}
+          onChangeSide={handleChangeDrawerSide}
           hasUnsavedChanges={hasUnsavedChanges}
           saving={saving}
           showFormFooter={activePanelMeta.showFormFooter}

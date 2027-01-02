@@ -1,11 +1,23 @@
 import { useState, type ReactNode } from 'react';
-import { ChevronDown, ChevronUp, RotateCcw, Save, X } from 'lucide-react';
+import {
+  ChevronDown,
+  ChevronUp,
+  PanelLeft,
+  PanelRight,
+  RotateCcw,
+  Save,
+  X
+} from 'lucide-react';
+
+export type ManageDrawerSide = 'left' | 'right';
 
 interface ManageGlassDrawerProps {
   id?: string;
   title: string;
   subtitle: string;
   icon: ReactNode;
+  side?: ManageDrawerSide;
+  onChangeSide?: (side: ManageDrawerSide) => void;
   hasUnsavedChanges: boolean;
   saving: boolean;
   showFormFooter: boolean;
@@ -20,6 +32,8 @@ export function ManageGlassDrawer({
   title,
   subtitle,
   icon,
+  side = 'right',
+  onChangeSide,
   hasUnsavedChanges,
   saving,
   showFormFooter,
@@ -34,7 +48,9 @@ export function ManageGlassDrawer({
     <aside
       id={id}
       aria-label={`${title} panel`}
-      className={`uc-home-dark uc-liquid-glass-panel uc-glass-panel-in fixed inset-x-2.5 bottom-[calc(5.15rem+env(safe-area-inset-bottom))] z-40 flex flex-col overflow-hidden rounded-[2rem] text-[#f4f1ea] transition-[max-height] duration-300 ease-out lg:inset-x-auto lg:top-4 lg:right-4 lg:bottom-24 lg:max-h-none lg:w-[416px] lg:rounded-3xl ${
+      className={`uc-home-dark uc-liquid-glass-panel uc-glass-panel-in fixed inset-x-2.5 bottom-[calc(5.15rem+env(safe-area-inset-bottom))] z-40 flex flex-col overflow-hidden rounded-[2rem] text-[#f4f1ea] transition-[max-height] duration-300 ease-out lg:inset-x-auto lg:top-4 lg:bottom-24 lg:max-h-none lg:w-[416px] lg:rounded-3xl ${
+        side === 'left' ? 'lg:left-4 lg:right-auto' : 'lg:right-4 lg:left-auto'
+      } ${
         mobileExpanded
           ? 'max-h-[calc(82svh-env(safe-area-inset-bottom))]'
           : 'max-h-[58svh]'
@@ -72,7 +88,44 @@ export function ManageGlassDrawer({
           </div>
         </div>
 
-        <div className="flex shrink-0 items-center gap-1">
+        <div className="flex shrink-0 items-center gap-1.5">
+          {onChangeSide && (
+            <div
+              role="group"
+              aria-label="Panel position"
+              className="hidden items-center gap-0.5 rounded-full border border-white/14 bg-white/[0.06] p-0.5 lg:inline-flex"
+            >
+              <button
+                type="button"
+                aria-pressed={side === 'left'}
+                aria-label="Dock panel on left"
+                title="Dock panel on left"
+                onClick={() => onChangeSide('left')}
+                className={`flex h-8 w-8 items-center justify-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4f1ea] ${
+                  side === 'left'
+                    ? 'uc-liquid-glass-active'
+                    : 'uc-liquid-glass-btn text-[#f4f1ea]/75'
+                }`}
+              >
+                <PanelLeft className="h-3.5 w-3.5" />
+              </button>
+              <button
+                type="button"
+                aria-pressed={side === 'right'}
+                aria-label="Dock panel on right"
+                title="Dock panel on right"
+                onClick={() => onChangeSide('right')}
+                className={`flex h-8 w-8 items-center justify-center rounded-full transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#f4f1ea] ${
+                  side === 'right'
+                    ? 'uc-liquid-glass-active'
+                    : 'uc-liquid-glass-btn text-[#f4f1ea]/75'
+                }`}
+              >
+                <PanelRight className="h-3.5 w-3.5" />
+              </button>
+            </div>
+          )}
+
           <button
             type="button"
             onClick={() => setMobileExpanded((prev) => !prev)}
